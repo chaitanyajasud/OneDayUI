@@ -1,0 +1,18 @@
+.login-page { max-width: 480px; min-height: 510px; padding: 56px 18px 70px; margin: 0 auto; }
+.login-heading { margin-bottom: 22px; text-align: center; }
+.login-heading .empty-icon { margin-bottom: 13px; }
+.login-heading h1 { margin: 7px 0; font-family: var(--serif); font-size: 33px; font-weight: 600; }
+.login-heading p { margin: 0; color: #7b877b; font-size: 10px; }
+.login-form { padding: 20px; display: grid; gap: 14px; }
+.login-role-option { min-height: 58px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; border: 1px solid #e1e8dc; border-radius: 6px; cursor: pointer; }
+.login-role-option > input { width: 16px; height: 16px; flex: 0 0 auto; accent-color: #47774d; }
+.login-role-icon { width: 31px; height: 31px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 5px; color: #47774d; background: #edf3e9; }
+.login-role-option > span:last-child { display: grid; gap: 3px; }
+.login-role-option b { color: #39483b; font-size: 10px; }
+.login-role-option small { color: #879187; font-size: 9px; }
+.login-form > p { margin: 0; color: #7b877b; font-size: 9px; text-align: center; }
+.login-form > p a { color: #47774d; font-weight: 700; }
+
+@media (max-width: 700px) {
+  .login-page { padding-top: 34px; }
+}

@@ -1,0 +1,69 @@
+.shop-shell { min-height: 100vh; overflow: hidden; color: #202a22; background: #fbfcf8; }
+.announcement { min-height: 31px; padding: 0 max(calc((100vw - 1240px) / 2), 28px); display: flex; align-items: center; justify-content: space-between; color: #edf4e9; background: #315b3b; font-size: 9px; letter-spacing: .12px; }
+.announcement b { padding-left: 5px; color: #dce97f; font-size: 14px; }
+.shop-header { max-width: 1240px; min-height: 82px; padding: 0 24px; margin: auto; display: grid; grid-template-columns: 210px minmax(250px, 1fr) 210px; align-items: center; gap: 22px; }
+.shop-brand { display: inline-flex; align-items: center; gap: 9px; width: max-content; font-size: 15px; font-weight: 700; letter-spacing: -.45px; }
+.shop-brand-icon { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50% 50% 50% 8px; color: #fff; background: #315b3b; font-family: var(--serif); font-size: 24px; font-weight: 600; }
+.shop-brand small { display: block; margin-top: 3px; color: #869186; font-size: 7px; letter-spacing: 1.15px; }
+.shop-search { height: 41px; padding: 0 11px; display: flex; align-items: center; gap: 9px; border: 1px solid #e8ebe4; border-radius: 6px; color: #788478; background: #f7f8f4; }
+.shop-search input { width: 100%; min-width: 0; border: 0; outline: 0; color: #3d493f; background: transparent; font-size: 10px; }
+.shop-search input::placeholder { color: #89948b; }
+.shop-search kbd { padding: 3px 5px; border: 1px solid #e4e8df; border-radius: 3px; color: #939c94; background: #fff; font: 9px 'DM Sans', sans-serif; white-space: nowrap; }
+.shop-header-tools { display: flex; align-items: center; justify-content: flex-end; gap: 21px; }
+.shop-account, .shop-cart-link { position: relative; display: flex; align-items: center; gap: 7px; color: #526054; font-size: 10px; }
+.shop-account { padding: 5px 0; border: 0; background: transparent; cursor: pointer; }
+.shop-account:hover, .shop-cart-link:hover { color: #315b3b; }
+.customer-account-menu { position: relative; }
+.customer-account-dropdown { position: absolute; z-index: 15; top: calc(100% + 12px); right: 0; width: 155px; padding: 6px; border: 1px solid #e8ebe4; border-radius: 6px; background: #fff; box-shadow: var(--shadow); }
+.customer-account-dropdown a { display: block; padding: 10px; border-radius: 4px; color: #58665a; font-size: 10px; }
+.customer-account-dropdown a:hover { color: #315b3b; background: #eff5ec; }
+.shop-cart-link b { min-width: 16px; height: 16px; display: grid; place-items: center; margin-left: -4px; border-radius: 50%; color: #fff; background: #de795c; font-size: 8px; }
+.shop-nav { min-height: 44px; padding: 0 max(calc((100vw - 1192px) / 2), 28px); display: flex; align-items: center; gap: 29px; border-top: 1px solid #eef0ea; border-bottom: 1px solid #eef0ea; }
+.shop-nav > a { position: relative; min-height: 43px; display: flex; align-items: center; color: #6a756b; font-size: 10px; }
+.shop-nav > a:hover, .shop-nav > a.active { color: #315b3b; }
+.shop-nav > a.active::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; background: #5a875b; content: ''; }
+.shop-nav-note { margin-left: auto; color: #8b9588; font-family: var(--serif); font-size: 12px; font-style: italic; }
+.shop-nav-note span { padding-left: 5px; color: #d9a33e; font-style: normal; }
+.shop-main { min-height: 430px; }
+.shop-footer { padding: 30px max(calc((100vw - 1192px) / 2), 28px) 15px; border-top: 1px solid #e9ece5; background: #f4f6ef; }
+.footer-top { min-height: 105px; display: flex; align-items: flex-start; justify-content: space-between; gap: 25px; }
+.footer-brand { font-size: 14px; }
+.footer-brand .shop-brand-icon { width: 32px; height: 32px; font-size: 21px; }
+.footer-top > div > p { margin: 10px 0 0; color: #829082; font-family: var(--serif); font-size: 12px; font-style: italic; }
+.footer-links { display: flex; gap: 21px; padding-top: 9px; }
+.footer-links a, .footer-contact { color: #657367; font-size: 9px; }
+.footer-links a:hover, .footer-contact:hover { color: #315b3b; }
+.footer-contact { padding-top: 9px; display: flex; align-items: center; gap: 5px; }
+.footer-bottom { padding-top: 13px; display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid #e4e8df; color: #8b9589; font-size: 8px; }
+.mobile-bottom-nav { display: none; }
+
+@media (max-width: 1000px) {
+	.shop-header { grid-template-columns: 180px minmax(200px, 1fr) 170px; gap: 14px; }
+}
+
+@media (max-width: 700px) {
+	.shop-shell { padding-bottom: 60px; }
+	.announcement { min-height: 29px; padding: 0 14px; font-size: 8px; }
+	.announcement span:first-child { display: none; }
+	.announcement span:last-child { width: 100%; text-align: center; }
+	.shop-header { min-height: 70px; padding: 0 15px; grid-template-columns: 1fr auto; gap: 7px 10px; }
+	.shop-brand { font-size: 14px; }
+	.shop-brand-icon { width: 32px; height: 32px; font-size: 21px; }
+	.shop-header-tools { gap: 13px; }
+	.shop-account span, .shop-cart-link > span { display: none; }
+	.shop-account svg, .shop-cart-link svg { width: 19px; height: 19px; }
+	.shop-cart-link b { position: absolute; top: -7px; right: -9px; min-width: 15px; height: 15px; }
+	.shop-search { grid-column: 1 / -1; grid-row: 2; height: 36px; margin-bottom: 10px; }
+	.shop-search kbd { display: none; }
+	.shop-nav { display: none; }
+	.shop-footer { padding: 24px 17px 13px; }
+	.footer-top { min-height: 0; flex-wrap: wrap; gap: 19px; padding-bottom: 18px; }
+	.footer-top > div { flex-basis: 100%; }
+	.footer-links { padding-top: 0; gap: 16px; }
+	.footer-contact { padding-top: 0; margin-left: auto; }
+	.footer-bottom { flex-wrap: wrap; font-size: 7px; }
+	.footer-bottom span:nth-child(2) { display: none; }
+	.mobile-bottom-nav { position: fixed; z-index: 20; right: 0; bottom: 0; left: 0; height: 60px; padding: 4px 8px env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid #e6eae3; background: rgba(255,255,255,.97); backdrop-filter: blur(14px); }
+	.mobile-bottom-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #8a948a; font-size: 8px; }
+	.mobile-bottom-nav a.active { color: #315b3b; }
+}

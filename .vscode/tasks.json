@@ -1,0 +1,155 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Build RetailShop",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"build"
+			],
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Build RetailShop localized",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"build"
+			],
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Validate locale resources",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const fs=require('fs'),path=require('path');const en=JSON.parse(fs.readFileSync('src/locales/en.json','utf8')),mr=JSON.parse(fs.readFileSync('src/locales/mr.json','utf8'));const a=Object.keys(en),b=Object.keys(mr);const miss=a.filter(k=>!(k in mr)),extra=b.filter(k=>!(k in en));const files=[];function walk(d){for(const x of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,x.name);if(x.isDirectory())walk(p);else if(p.endsWith('.jsx'))files.push(p)}}walk('src');const used=new Set();for(const f of files){const s=fs.readFileSync(f,'utf8');for(const m of s.matchAll(/\\bt\\('([^']+)'/g)){if(m[1]!=='q')used.add(m[1])}}const uncovered=[...used].filter(k=>!(k in mr));console.log(JSON.stringify({enKeys:a.length,mrKeys:b.length,keyMismatch:miss.length+extra.length,uncovered},null,2));if(miss.length||extra.length||uncovered.length)process.exit(1);"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "Build RetailShop final",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"build"
+			],
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Validate API service layer",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"build"
+			],
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Build API product list",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"build"
+			],
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Build API forms",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"build"
+			],
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Build API-backed forms",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"build"
+			],
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Build API integration",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"build"
+			],
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Build integrated API app",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"build"
+			],
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Check locale resource parity",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const fs=require('fs');const a=JSON.parse(fs.readFileSync('src/locales/en.json','utf8'));const b=JSON.parse(fs.readFileSync('src/locales/mr.json','utf8'));const ak=Object.keys(a),bk=Object.keys(b);const missing=ak.filter(k=>!(k in b)),extra=bk.filter(k=>!(k in a));console.log({english:ak.length,marathi:bk.length,missing,extra});if(missing.length||extra.length)process.exit(1);"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "Final API build",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"build"
+			],
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Validate locale resources",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"scripts/validate-locales.mjs"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "RetailShop API final compile",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/c",
+				"npm run build"
+			],
+			"problemMatcher": [],
+			"group": "build"
+		}
+	]
+}

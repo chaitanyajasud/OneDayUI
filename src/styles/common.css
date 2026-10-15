@@ -1,0 +1,38 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap');
+
+:root {
+  font-family: 'Noto Sans Devanagari', 'DM Sans', sans-serif;
+  color: #202a22;
+  background: #f6f7f2;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --ink: #202a22;
+  --muted: #778076;
+  --line: #e7eae2;
+  --green: #315b3b;
+  --green-bright: #dcebd8;
+  --paper: #fff;
+  --canvas: #f6f7f2;
+  --coral: #e68160;
+  --yellow: #f2d967;
+  --blue: #a9c9d8;
+  --serif: 'Fraunces', Georgia, serif;
+  --shadow: 0 16px 42px rgba(35, 52, 38, .08);
+  font-optical-sizing: auto;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+button, input, select, textarea { font: inherit; }
+button, a, select { -webkit-tap-highlight-color: transparent; }
+a { color: inherit; text-decoration: none; }
+button { color: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #e6aa42; outline-offset: 3px; }
+img { display: block; max-width: 100%; }
+.api-feedback.api-error, .form-error { border-color: #efd1c9; color: #a24e3f; background: #fff5f2; }
+.api-feedback.api-error { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.api-feedback .button { min-height: 32px; padding: 0 10px; font-size: 9px; }
+.form-error { padding: 10px 11px; border: 1px solid #efd1c9; border-radius: 5px; font-size: 10px; }
+.empty-table { padding: 22px; color: #89928b; font-size: 10px; text-align: center; }
+.image-preview { position: relative; }
+.image-delete { position: absolute; top: 9px; right: 9px; }
