@@ -18,5 +18,9 @@ export default function App() {
       .filter((item) => item.quantity > 0));
   }
 
-  return <AppRoutes cart={cart} addToCart={addToCart} changeQuantity={changeQuantity} />;
+  function clearCart() {
+    setCart([]);
+  }
+
+  return <AppRoutes cart={cart} addToCart={addToCart} changeQuantity={changeQuantity} clearCart={clearCart} />;
 }

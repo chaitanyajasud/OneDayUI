@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, LayoutDashboard, Package, Users, Tags } from 'lucide-react';
+import { ChevronDown, CreditCard, LayoutDashboard, Package, ReceiptText, Users, Tags } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useLocale } from '../../locales/LocaleContext.jsx';
 
@@ -40,6 +40,9 @@ export default function AdminNavigation() {
     <nav className="admin-nav" aria-label={t('Admin navigation')} ref={navRef}>
       <Link className={`admin-nav-link ${location.pathname === '/admin/dashboard' ? 'active' : ''}`} to="/admin/dashboard"><LayoutDashboard size={17} /> {t('Dashboard')}</Link>
       <Link className={`admin-nav-link ${location.pathname === '/admin/categories' ? 'active' : ''}`} to="/admin/categories"><Tags size={17} /> {t('Categories')}</Link>
+      <Link className={`admin-nav-link ${location.pathname === '/admin/payments' ? 'active' : ''}`} to="/admin/payments"><CreditCard size={17} /> {t('Payments')}</Link>
+      <Link className={`admin-nav-link ${location.pathname === '/admin/orders' ? 'active' : ''}`} to="/admin/orders"><Package size={17} /> {t('Orders')}</Link>
+      <Link className={`admin-nav-link ${location.pathname === '/admin/transactions' ? 'active' : ''}`} to="/admin/transactions"><ReceiptText size={17} /> {t('Transactions')}</Link>
       {groups.map(({ name, icon: Icon, items }) => {
         const active = items.some(([, path]) => path === location.pathname);
         return (

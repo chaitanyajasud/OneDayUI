@@ -50,7 +50,7 @@ export default function Login() {
       <button className="button button-dark checkout-button" type="submit" disabled={submitting}>
         {submitting ? t('Signing in...') : t('Sign in')} <ArrowRight size={16} />
       </button>
-      <p>{t('New to RetailShop?')} <Link to="/account">{t('Create an account')}</Link></p>
+      <p>{t('New to RetailShop?')} <Link to="/register">{t('Create an account')}</Link></p>
     </form>
   </section>;
 }

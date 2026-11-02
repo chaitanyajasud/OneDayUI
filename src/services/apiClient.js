@@ -62,6 +62,9 @@ export async function apiRequest(path, { body, headers, ...options } = {}) {
     );
   }
 
+  if (payload && typeof payload === 'object' && payload.success === true && 'data' in payload) {
+    return payload.data;
+  }
   return payload;
 }
 

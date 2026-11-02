@@ -29,3 +29,15 @@ export function deleteProductImage(imageId, options = {}) {
     method: 'DELETE',
   });
 }
+
+export function updateProductImage(imageId, { file, isPrimary, displayOrder }, options = {}) {
+  const body = new FormData();
+  if (file) body.set('Image', file);
+  if (isPrimary !== undefined) body.set('IsPrimary', String(isPrimary));
+  if (displayOrder !== undefined) body.set('DisplayOrder', String(displayOrder));
+  return apiRequest(`${ROUTE}/${encodeURIComponent(imageId)}`, {
+    ...options,
+    method: 'PUT',
+    body,
+  });
+}
