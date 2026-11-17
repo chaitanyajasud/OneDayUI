@@ -434,5 +434,14 @@
   "Sign in": "Sign in",
   "New to RetailShop?": "New to RetailShop?",
   "Create an account": "Create an account",
-  "Retry": "Retry"
+  "Retry": "Retry",
+  "Edit content": "Edit content",
+  "Exit edit mode": "Exit edit mode",
+  "Content editor": "Content editor",
+  "Edit labels": "Edit labels",
+  "Close": "Close",
+  "Search labels": "Search labels",
+  "No labels match your search.": "No labels match your search.",
+  "Cancel": "Cancel",
+  "Save XML": "Save XML"
 }

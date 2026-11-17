@@ -434,5 +434,14 @@
   "Sign in": "साइन इन",
   "New to RetailShop?": "RetailShop वर नवीन आहात?",
   "Create an account": "खाते तयार करा",
-  "Retry": "पुन्हा प्रयत्न करा"
+  "Retry": "पुन्हा प्रयत्न करा",
+  "Edit content": "मजकूर संपादित करा",
+  "Exit edit mode": "संपादन मोड बंद करा",
+  "Content editor": "मजकूर संपादक",
+  "Edit labels": "लेबल संपादित करा",
+  "Close": "बंद करा",
+  "Search labels": "लेबल शोधा",
+  "No labels match your search.": "तुमच्या शोधाशी कोणतेही लेबल जुळत नाही.",
+  "Cancel": "रद्द करा",
+  "Save XML": "XML सेव करा"
 }
