@@ -13,7 +13,14 @@ import {
   processOnlinePaymentCallback,
   refundPayment,
 } from '../services/transaction.service.js';
-import { requireIdempotencyKey } from '../utils/transaction-domain.js';
+import {
+  assertRazorpayConfigured,
+  createRazorpayOrder,
+  isValidRazorpayWebhookSignature,
+  processRazorpayWebhook,
+  verifyRazorpayPayment,
+} from '../services/razorpay.service.js';
+import { requireIdempotencyKey, resolvePaymentMethod } from '../utils/transaction-domain.js';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 function sendSuccess(response, data, message, status = 200) {
@@ -57,8 +64,52 @@ export async function getOrderById(request, response, next) {
 export async function postPayment(request, response, next) {
   try {
     const key = requireIdempotencyKey(request.get('Idempotency-Key'));
+    const isOnline = resolvePaymentMethod(request.validated.body.paymentMethod).value === 2;
+    if (isOnline) assertRazorpayConfigured();
     const payment = await createPayment(request.validated.params.id, request.validated.body, request.auth, key);
+    if (isOnline) {
+      if (payment.paymentStatus === 'Successful') {
+        sendSuccess(response, payment, 'Razorpay payment was already verified.', 200);
+        return;
+      }
+      const gateway = await createRazorpayOrder(payment.paymentId, request.auth);
+      sendSuccess(response, { ...payment, gateway }, 'Razorpay checkout is ready.', 201);
+      return;
+    }
     sendSuccess(response, payment, 'Payment request recorded as pending verification.', 201);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function verifyRazorpayCheckout(request, response, next) {
+  try {
+    const payment = await verifyRazorpayPayment(
+      request.validated.params.paymentId,
+      request.validated.body,
+      request.auth,
+    );
+    sendSuccess(response, payment, 'Razorpay payment verified successfully.');
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function razorpayWebhook(request, response, next) {
+  try {
+    const secret = (process.env.RAZORPAY_WEBHOOK_SECRET ?? '').trim();
+    const signature = request.get('x-razorpay-signature') ?? '';
+    if (secret.length < 32 || !request.rawBody) {
+      const error = new Error('Razorpay webhook is not configured.');
+      error.statusCode = 503;
+      throw error;
+    }
+    if (!isValidRazorpayWebhookSignature(request.rawBody, signature, secret)) {
+      const error = new Error('Razorpay webhook signature is invalid.');
+      error.statusCode = 401;
+      throw error;
+    }
+    sendSuccess(response, await processRazorpayWebhook(request.body), 'Razorpay webhook received.');
   } catch (error) {
     next(error);
   }

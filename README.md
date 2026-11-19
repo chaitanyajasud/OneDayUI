@@ -18,10 +18,10 @@ The API listens on `0.0.0.0:5001`; Vite listens on `0.0.0.0:5173` and proxies `/
 - Customer registration, JWT login, profile and balance.
 - Product/category/image CRUD and protected inventory updates.
 - Customer order creation, server-priced items, concurrency-safe stock deduction, and idempotency.
-- Pending cash/online payments, admin cash confirmation, signed online callback support, and refunds.
+- Cash payments, Razorpay checkout in test or live mode with server-side signature/capture verification and signed webhooks, a UPI-only option, admin cash confirmation, and refunds.
 - Customer/shop ledgers, transaction history, filters, and SQL-aggregated dashboard metrics.
 - Admin user management with role authorization and soft deactivation.
 
-Frontend admin route visibility is not security; the API enforces roles and record ownership. No payment provider is integrated. Online payments remain pending until a server-side HMAC callback is verified. Full endpoint/setup details are in [backend/README.md](backend/README.md); the Postman collection is [backend/postman/MedShop.postman_collection.json](backend/postman/MedShop.postman_collection.json).
+Frontend admin route visibility is not security; the API enforces roles and record ownership. Razorpay keys and webhook secrets belong only in the backend's environment/secret store; follow [backend/README.md](backend/README.md) to configure and test live payments before launch. Existing stored product amounts are treated as INR without automatic conversion; new orders include the configured ₹4.95 delivery fee below ₹45 and persist it separately. The Postman collection is [backend/postman/MedShop.postman_collection.json](backend/postman/MedShop.postman_collection.json).
 
 The interface supports Marathi and English. Translation resources are `src/locales/mr.json` and `src/locales/en.json`.

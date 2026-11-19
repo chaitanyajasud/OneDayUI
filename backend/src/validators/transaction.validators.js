@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 const paymentMethod = z.union([
-  z.enum(['Cash', 'Online', '1', '2']),
+  z.enum(['Cash', 'Online', 'UPI', '1', '2']),
   z.number().int().min(1).max(2),
 ]);
 
@@ -26,6 +26,12 @@ export const orderListQuerySchema = z.object({
 export const paymentSchema = z.object({
   amount: z.coerce.number().finite().positive().max(9999999999999999.99),
   paymentMethod,
+}).strict();
+
+export const razorpayVerificationSchema = z.object({
+  razorpayOrderId: z.string().trim().min(1).max(150),
+  razorpayPaymentId: z.string().trim().min(1).max(150),
+  razorpaySignature: z.string().regex(/^[\da-f]{64}$/i),
 }).strict();
 
 export const paymentListQuerySchema = z.object({

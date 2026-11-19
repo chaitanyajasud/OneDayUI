@@ -48,8 +48,10 @@ export async function getCurrentUser(options = {}) {
     email: result?.email ?? result?.Email ?? '',
   };
 }
-
-export async function loginUser(credentials, options = {}) {
+//
+// User authentication and management functions
+export async function loginUser(credentials, options = {})
+ {
   const result = await apiRequest('/User/login', {
     ...options,
     method: 'POST',

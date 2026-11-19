@@ -2,6 +2,7 @@ import sql from 'mssql/msnodesqlv8.js';
 import { getDatabasePool } from '../config/database.js';
 import {
   amountToCents,
+  calculateShippingCents,
   centsToAmount,
   normalizeOrderItems,
   paymentStatuses,
@@ -34,6 +35,7 @@ function mapOrder(row) {
     customerId: row.CustomerId,
     orderDate: row.OrderDate,
     totalAmount: Number(row.TotalAmount),
+    shippingAmount: Number(row.ShippingAmount ?? 0),
     status: orderStatusNames.get(Number(row.Status)) ?? 'Unknown',
     createdAt: row.CreatedAt,
     items: JSON.parse(row.ItemsJson ?? '[]').map((item) => ({
@@ -72,7 +74,7 @@ export async function getOrder(orderId, customerId = null) {
   const result = await pool.request()
     .input('OrderId', sql.UniqueIdentifier, orderId)
     .input('CustomerId', sql.Int, customerId)
-    .query(`SELECT o.OrderId, o.CustomerId, o.OrderDate, o.TotalAmount, o.[Status], o.CreatedAt,
+    .query(`SELECT o.OrderId, o.CustomerId, o.OrderDate, o.TotalAmount, o.ShippingAmount, o.[Status], o.CreatedAt,
       COALESCE((SELECT oi.OrderItemId, oi.ProductId, oi.ProductName, oi.UnitPrice, oi.Quantity, oi.LineTotal
         FROM transactions.OrderItems AS oi WHERE oi.OrderId = o.OrderId FOR JSON PATH), '[]') AS ItemsJson
       FROM transactions.Orders AS o
@@ -133,16 +135,20 @@ export async function createOrder(input, actor, idempotencyKey) {
       };
     });
 
+    const shippingCents = calculateShippingCents(totalCents);
+    const orderTotalCents = totalCents + shippingCents;
+    if (!Number.isSafeInteger(orderTotalCents)) throw httpError(400, 'Order total is too large.');
     const inserted = await new sql.Request(transaction)
       .input('CustomerId', sql.Int, customerId)
-      .input('TotalAmount', sql.Decimal(18, 2), centsToAmount(totalCents))
+      .input('TotalAmount', sql.Decimal(18, 2), centsToAmount(orderTotalCents))
+      .input('ShippingAmount', sql.Decimal(18, 2), centsToAmount(shippingCents))
       .input('Status', sql.Int, 1)
       .input('CreatedByUserId', sql.Int, actor.userId)
       .input('IdempotencyKey', sql.NVarChar(150), idempotencyKey)
       .input('RequestHash', sql.VarBinary(32), hash)
-      .query(`INSERT INTO transactions.Orders (CustomerId, TotalAmount, [Status], CreatedByUserId, IdempotencyKey, RequestHash)
+      .query(`INSERT INTO transactions.Orders (CustomerId, TotalAmount, ShippingAmount, [Status], CreatedByUserId, IdempotencyKey, RequestHash)
         OUTPUT INSERTED.OrderId
-        VALUES (@CustomerId, @TotalAmount, @Status, @CreatedByUserId, @IdempotencyKey, @RequestHash)`);
+        VALUES (@CustomerId, @TotalAmount, @ShippingAmount, @Status, @CreatedByUserId, @IdempotencyKey, @RequestHash)`);
     const orderId = inserted.recordset[0].OrderId;
 
     for (const [index, item] of pricedItems.entries()) {
@@ -198,7 +204,7 @@ export async function listOrders({ actor, filters }) {
     .input('CustomerId', sql.Int, customerId)
     .input('Offset', sql.Int, (filters.page - 1) * filters.pageSize)
     .input('PageSize', sql.Int, filters.pageSize)
-    .query(`SELECT o.OrderId, o.CustomerId, o.OrderDate, o.TotalAmount, o.[Status], o.CreatedAt,
+    .query(`SELECT o.OrderId, o.CustomerId, o.OrderDate, o.TotalAmount, o.ShippingAmount, o.[Status], o.CreatedAt,
       COALESCE((SELECT oi.OrderItemId, oi.ProductId, oi.ProductName, oi.UnitPrice, oi.Quantity, oi.LineTotal
         FROM transactions.OrderItems AS oi WHERE oi.OrderId = o.OrderId FOR JSON PATH), '[]') AS ItemsJson
       FROM transactions.Orders AS o WHERE @CustomerId IS NULL OR o.CustomerId = @CustomerId
@@ -303,11 +309,14 @@ async function confirmPaymentCollection(paymentId, actorUserId, expectedMethod, 
   await transaction.begin(sql.ISOLATION_LEVEL.SERIALIZABLE);
   try {
     const result = await new sql.Request(transaction).input('PaymentId', sql.UniqueIdentifier, paymentId)
-      .query(`SELECT p.PaymentId, p.OrderId, p.CustomerId, p.Amount, p.PaymentMethod, p.PaymentStatus
+      .query(`SELECT p.PaymentId, p.OrderId, p.CustomerId, p.Amount, p.PaymentMethod, p.PaymentStatus, p.ReferenceNumber
         FROM transactions.Payments AS p WITH (UPDLOCK, HOLDLOCK) WHERE p.PaymentId = @PaymentId`);
     const payment = result.recordset[0];
     if (!payment) throw httpError(404, 'Payment not found.');
     if (Number(payment.PaymentStatus) === 2) {
+      if (expectedMethod === 2 && payment.ReferenceNumber !== referenceNumber) {
+        throw httpError(409, 'Payment was already completed with a different provider reference.');
+      }
       await transaction.commit();
       return getPayment(paymentId);
     }
@@ -567,6 +576,10 @@ export async function createShopLedgerEntry(input) {
 
 export function confirmCashPayment(paymentId, actorUserId) {
   return confirmPaymentCollection(paymentId, actorUserId, 1);
+}
+
+export function confirmVerifiedOnlinePayment(paymentId, referenceNumber) {
+  return confirmPaymentCollection(paymentId, null, 2, referenceNumber);
 }
 
 export async function processOnlinePaymentCallback(input) {

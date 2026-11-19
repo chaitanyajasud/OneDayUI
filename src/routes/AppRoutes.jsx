@@ -59,8 +59,8 @@ export default function AppRoutes({ cart, addToCart, changeQuantity, clearCart }
           <Route path="settings" element={<Settings />} />
         </Route>
         <Route element={<CustomerLayout cartCount={cart.reduce((total, item) => total + item.quantity, 0)} />}>
-          <Route path="/" element={<Home addToCart={addToCart} />} />
-          <Route path="/shop" element={<Shop addToCart={addToCart} />} />
+          <Route path="/" element={<Home addToCart={addToCart} cart={cart} changeQuantity={changeQuantity} />} />
+          <Route path="/shop" element={<Shop addToCart={addToCart} cart={cart} changeQuantity={changeQuantity} />} />
           <Route path="/categories" element={<Categories />} />
           <Route path="/cart" element={<Cart cart={cart} changeQuantity={changeQuantity} />} />
           <Route path="/checkout" element={<Checkout cart={cart} clearCart={clearCart} />} />

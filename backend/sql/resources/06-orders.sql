@@ -19,6 +19,7 @@ BEGIN
         CustomerId INT NOT NULL,
         OrderDate DATETIME2 NOT NULL CONSTRAINT DF_Orders_OrderDate DEFAULT (SYSUTCDATETIME()),
         TotalAmount DECIMAL(18,2) NOT NULL,
+        ShippingAmount DECIMAL(18,2) NOT NULL CONSTRAINT DF_Orders_ShippingAmount DEFAULT (0),
         [Status] INT NOT NULL,
         CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_Orders_CreatedAt DEFAULT (SYSUTCDATETIME()),
         CreatedByUserId INT NULL,
@@ -27,6 +28,12 @@ BEGIN
         CONSTRAINT PK_Orders PRIMARY KEY (OrderId),
         CONSTRAINT CK_Orders_TotalAmount CHECK (TotalAmount >= 0)
     );
+END;
+
+IF COL_LENGTH(N'transactions.Orders', N'ShippingAmount') IS NULL
+BEGIN
+    ALTER TABLE transactions.Orders ADD ShippingAmount DECIMAL(18,2) NOT NULL
+        CONSTRAINT DF_Orders_ShippingAmount DEFAULT (0);
 END;
 
 IF COL_LENGTH(N'transactions.Orders', N'CreatedAt') IS NULL

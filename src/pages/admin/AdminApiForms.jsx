@@ -77,7 +77,7 @@ function ProductForm({ editing = false }) {
         <label className="field full-field">{t('Product name')}<input name="name" required defaultValue={product?.name ?? ''} placeholder={t('e.g. Garden-fresh tomatoes')} /></label>
         <label className="field">{t('Category')}{categories.length > 0 ? <select name="categoryId" required defaultValue={initialCategoryId}><option value="" disabled>{t('Choose a category')}</option>{categories.map((category) => <option value={category.id} key={category.id}>{t(category.name)}</option>)}</select> : <input name="categoryId" type="number" min="1" required defaultValue={product?.categoryId ?? ''} placeholder={t('Enter category ID')} />}<small>{t('Category choices are read from existing products; enter an ID if none are available.')}</small></label>
         <label className="field">{t('SKU')}<input disabled placeholder={t('Generated automatically')} /></label>
-        <label className="field">{t('Price ($)')}<input name="price" type="number" min="0" step="0.01" required defaultValue={product?.price ?? ''} placeholder="0.00" /></label>
+        <label className="field">{t('Price (₹)')}<input name="price" type="number" min="0" step="0.01" required defaultValue={product?.price ?? ''} placeholder="0.00" /></label>
         <label className="field">{t('Stock quantity')}<input name="inventory" type="number" min="0" required defaultValue={product?.inventory ?? ''} placeholder="0" /></label>
         <label className="field full-field">{t('Description')}<textarea name="description" rows="4" defaultValue={product?.description ?? ''} placeholder={t('What makes this one special?')} /></label>
         <label className="check-field"><input type="checkbox" defaultChecked disabled /> {t('Available for online orders')}</label>

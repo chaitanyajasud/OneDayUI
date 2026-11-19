@@ -9,7 +9,7 @@ export default function CustomerLayout({ cartCount }) {
   const { t } = useLocale();
   return (
     <div className="shop-shell">
-      <div className="announcement"><span>{t('Grown close. Delivered with care.')}</span><span>{t('Free delivery on orders over $45')} <b>→</b></span></div>
+      <div className="announcement"><span>{t('Grown close. Delivered with care.')}</span><span>{t('Free delivery on orders over ₹45')} <b>→</b></span></div>
       <CustomerHeader cartCount={cartCount} />
       <CustomerNavigation />
       <main className="shop-main"><Outlet /></main>

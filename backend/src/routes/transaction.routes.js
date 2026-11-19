@@ -12,6 +12,7 @@ import {
   paymentListQuerySchema,
   paymentIdSchema,
   paymentSchema,
+  razorpayVerificationSchema,
   reportQuerySchema,
   shopEntrySchema,
   transactionQuerySchema,
@@ -25,6 +26,8 @@ router.post('/orders', ...signedIn, validate('body', orderSchema), controller.po
 router.get('/orders', ...signedIn, validate('query', orderListQuerySchema), controller.getOrders);
 router.get('/orders/:id', ...signedIn, validate('params', orderIdSchema), controller.getOrderById);
 router.post('/orders/:id/payments', ...signedIn, validate('params', orderIdSchema), validate('body', paymentSchema), controller.postPayment);
+router.post('/payments/razorpay/webhook', controller.razorpayWebhook);
+router.post('/payments/:paymentId/razorpay/verify', ...signedIn, validate('params', paymentIdSchema), validate('body', razorpayVerificationSchema), controller.verifyRazorpayCheckout);
 
 router.patch('/payments/:paymentId/confirm', ...adminOnly, validate('params', paymentIdSchema), controller.confirmPayment);
 router.post('/payments/:paymentId/refund', ...adminOnly, validate('params', paymentIdSchema), controller.postRefund);

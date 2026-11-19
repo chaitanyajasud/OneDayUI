@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { useLocale } from '../../locales/LocaleContext.jsx';
 
 const orders = [
-  { id: 'RS-20841', date: 'October 15, 2026', status: 'On its way', total: '$86.40', items: '8 items' },
-  { id: 'RS-20619', date: 'October 09, 2026', status: 'Delivered', total: '$42.75', items: '4 items' },
+  { id: 'RS-20841', date: 'October 15, 2026', status: 'On its way', total: '₹86.40', items: '8 items' },
+  { id: 'RS-20619', date: 'October 09, 2026', status: 'Delivered', total: '₹42.75', items: '4 items' },
 ];
 
 export default function MyOrders() {

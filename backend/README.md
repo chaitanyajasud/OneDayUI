@@ -5,7 +5,7 @@ Express API for the existing React storefront. The backend runs independently on
 ## Local setup
 
 1. Install backend dependencies from the workspace root with `npm install --prefix backend`.
-2. Copy `backend/.env.example` to `backend/.env` and set SQL Server connection details and `CORS_ORIGINS`.
+2. Copy `backend/.env.example` to `backend/.env` and set SQL Server connection details, `CORS_ORIGINS`, and Razorpay test credentials (`RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`). Use test credentials for local development.
 3. Select the target database in SQL Server Management Studio and run `backend/sql/create-all.sql` in SQLCMD mode, or run it with `sqlcmd` from the `backend/sql` directory.
 4. Start the API with `npm --prefix backend run dev`.
 5. Set the frontend's `VITE_API_BASE_URL` to `http://localhost:5001/api` for local development. For forwarded ports, use the forwarded API origin and keep the path `/api`.
@@ -61,11 +61,20 @@ The API foundation and Phase 2 authentication/user-management routes are impleme
 - `POST /api/orders` requires a bearer token and `Idempotency-Key`. Body: `{ "items": [{ "productId": 12, "quantity": 2 }] }`. Customer IDs, prices, totals, and stock are calculated/verified by the server, and order/items/stock update in one transaction.
 - `GET /api/orders` returns all orders to admins and only the authenticated customer's orders to customers. `GET /api/orders/:id` enforces the same ownership rule.
 - Admins may create credit sales by sending `creditSale: true`; customers cannot. A credit sale writes a customer debit ledger entry.
-- `POST /api/orders/:id/payments` requires its own `Idempotency-Key` and accepts `{ "amount": 12.50, "paymentMethod": "Cash" }` or `Online`. Partial payments are supported; overpayment is rejected. New payments are Pending and are not counted as collections.
+- `POST /api/orders/:id/payments` requires its own `Idempotency-Key` and accepts `{ "amount": 12.50, "paymentMethod": "Cash" }`, `Online`, or `UPI`. Cash payments stay Pending until an admin confirms receipt. Online opens Razorpay's enabled payment methods; UPI opens a UPI-only Razorpay checkout. The API returns its public key/order details; provider secrets remain server-side.
+- `POST /api/payments/:paymentId/razorpay/verify` requires authentication and the Razorpay checkout response. The server verifies the order/payment signature, fetches the payment directly from Razorpay, checks captured status, amount, and INR currency, then records the successful payment and ledger entry.
+- `POST /api/payments/razorpay/webhook` accepts Razorpay's `payment.captured` event, verifies `X-Razorpay-Signature` over the exact raw request body, rechecks payment details with Razorpay, and safely processes duplicate notifications.
 - Admin-only `PATCH /api/payments/:paymentId/confirm` confirms cash received. `POST /api/payments/:paymentId/refund` refunds a successful payment and writes ledger reversals.
-- `POST /api/payments/callback` accepts online payment callbacks only with a valid HMAC-SHA256 signature over the exact raw JSON body. Send the hex digest in `X-Payment-Signature: sha256=<hex>`, using local `PAYMENT_CALLBACK_SECRET`. Body: `{ "paymentId": "<guid>", "status": "Successful", "amount": 12.50, "referenceNumber": "provider-reference" }`. No provider is integrated.
+- `POST /api/payments/callback` retains the generic signed callback flow for compatible integrations. It requires an HMAC-SHA256 signature over the exact raw JSON body in `X-Payment-Signature: sha256=<hex>`, using local `PAYMENT_CALLBACK_SECRET`. Body: `{ "paymentId": "<guid>", "status": "Successful", "amount": 12.50, "referenceNumber": "provider-reference" }`.
 
-Order and payment idempotency keys are unique in SQL Server and bound to SHA-256 request fingerprints. Reusing a key with a different payload returns `409`.
+The SQL schema adds `ShippingAmount` to orders and nullable `GatewayOrderId` to payments; rerun `backend/sql/create-all.sql` in SQLCMD mode after updating the code so existing databases receive those columns. Existing orders receive zero shipping. New orders add ₹4.95 delivery below ₹45, calculated on the server and included in the payable total. Order and payment idempotency keys are unique in SQL Server and bound to SHA-256 request fingerprints. Reusing a key with a different payload returns `409`.
+
+### Razorpay deployment
+
+- `RAZORPAY_MODE` is `test` or `live` and must match the key prefix (`rzp_test_` or `rzp_live_`). Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` only in the backend deployment's secret store/environment; never put secrets in Vite variables, source control, or browser code.
+- For production, configure Razorpay's webhook URL as `https://<your-api-host>/api/payments/razorpay/webhook`, subscribe to `payment.captured`, and place that endpoint's webhook secret in `RAZORPAY_WEBHOOK_SECRET`. Use HTTPS, enable automatic payment capture in the Razorpay account, and enable UPI for the account in the Razorpay dashboard. Razorpay may require account activation/approval for UPI.
+- Run test mode end-to-end before switching the deployed API to `RAZORPAY_MODE=live` with live credentials and a live webhook secret. Keep live and test credentials/webhook secrets separate. Live payments incur Razorpay fees; confirm settlement, refund, tax, and operational procedures with the merchant account before launch.
+- Webhook delivery complements checkout verification; it is not a substitute for provider-side capture. Unmatched webhook events are acknowledged without changing local payments.
 
 ## Ledgers and reports
 

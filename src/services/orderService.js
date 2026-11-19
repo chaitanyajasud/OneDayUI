@@ -23,6 +23,18 @@ export function createPayment(orderId, payment, idempotencyKey = newIdempotencyK
   });
 }
 
+export function verifyRazorpayPayment(paymentId, payment, options = {}) {
+  return apiRequest(`/payments/${encodeURIComponent(paymentId)}/razorpay/verify`, {
+    ...options,
+    method: 'POST',
+    body: {
+      razorpayOrderId: payment.razorpay_order_id,
+      razorpayPaymentId: payment.razorpay_payment_id,
+      razorpaySignature: payment.razorpay_signature,
+    },
+  });
+}
+
 export async function listOrders({ page = 1, pageSize = 25, customerId, ...options } = {}) {
   const params = new URLSearchParams({ page, pageSize });
   if (customerId !== undefined) params.set('customerId', customerId);

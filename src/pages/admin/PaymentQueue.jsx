@@ -3,6 +3,7 @@ import { Check, RotateCcw } from 'lucide-react';
 import ApiFeedback from '../../components/ApiFeedback.jsx';
 import { useLocale } from '../../locales/LocaleContext.jsx';
 import { confirmCashPayment, listPayments, refundPayment } from '../../services/orderService.js';
+import { formatCurrency } from '../../services/currency.js';
 import { PageHeading, StatusBadge } from './AdminShared.jsx';
 
 export default function PaymentQueue() {
@@ -44,7 +45,7 @@ export default function PaymentQueue() {
     <div className="data-toolbar"><label className="field">{t('Payment status')}<select value={status} onChange={(event) => setStatus(event.target.value)}><option value="1">{t('Pending')}</option><option value="2">{t('Successful')}</option><option value="3">{t('Failed')}</option><option value="4">{t('Refunded')}</option></select></label></div>
     <ApiFeedback loading={loading} error={error} loadingLabel={t('Loading payments...')} errorLabel={t('Could not load payments:')} onRetry={() => setReloadKey((key) => key + 1)} />
     {!loading && !error && <section className="panel data-panel"><div className="table-scroll"><table><thead><tr><th>{t('Order')}</th><th>{t('Customer')}</th><th>{t('Amount')}</th><th>{t('Payment method')}</th><th>{t('Status')}</th><th>{t('Actions')}</th></tr></thead><tbody>
-      {payments.map((payment) => <tr key={payment.paymentId}><td>{payment.orderId ?? '—'}</td><td>{payment.customerId}</td><td className="table-strong">${payment.amount.toFixed(2)}</td><td>{t(payment.paymentMethod)}</td><td><StatusBadge tone={payment.paymentStatus === 'Successful' ? 'good' : 'pending'}>{t(payment.paymentStatus)}</StatusBadge></td><td><div className="row-actions">
+      {payments.map((payment) => <tr key={payment.paymentId}><td>{payment.orderId ?? '—'}</td><td>{payment.customerId}</td><td className="table-strong">{formatCurrency(payment.amount)}</td><td>{t(payment.paymentMethod)}</td><td><StatusBadge tone={payment.paymentStatus === 'Successful' ? 'good' : 'pending'}>{t(payment.paymentStatus)}</StatusBadge></td><td><div className="row-actions">
         {payment.paymentStatus === 'Pending' && payment.paymentMethod === 'Cash' && <button className="icon-button small-icon" type="button" title={t('Confirm cash received')} aria-label={t('Confirm cash received')} disabled={busyId === payment.paymentId} onClick={() => runAction(payment, 'confirm')}><Check size={16} /></button>}
         {payment.paymentStatus === 'Successful' && <button className="icon-button small-icon" type="button" title={t('Refund payment')} aria-label={t('Refund payment')} disabled={busyId === payment.paymentId} onClick={() => runAction(payment, 'refund')}><RotateCcw size={16} /></button>}
         {payment.paymentStatus === 'Pending' && payment.paymentMethod === 'Online' && <span>{t('Gateway verification required')}</span>}

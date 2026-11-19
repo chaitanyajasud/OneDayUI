@@ -17,6 +17,7 @@ BEGIN
         PaymentMethod INT NOT NULL,
         PaymentStatus INT NOT NULL,
         ReferenceNumber NVARCHAR(150) NULL,
+        GatewayOrderId NVARCHAR(150) NULL,
         PaidAt DATETIME2 NULL,
         CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_Payments_CreatedAt DEFAULT (SYSUTCDATETIME()),
         IdempotencyKey NVARCHAR(150) NULL,
@@ -30,6 +31,11 @@ END;
 IF COL_LENGTH(N'transactions.Payments', N'RequestHash') IS NULL
 BEGIN
     ALTER TABLE transactions.Payments ADD RequestHash VARBINARY(32) NULL;
+END;
+
+IF COL_LENGTH(N'transactions.Payments', N'GatewayOrderId') IS NULL
+BEGIN
+    ALTER TABLE transactions.Payments ADD GatewayOrderId NVARCHAR(150) NULL;
 END;
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'transactions.Payments') AND name = N'IX_Payments_CustomerId')

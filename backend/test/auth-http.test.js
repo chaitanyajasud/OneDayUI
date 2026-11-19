@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
 import { once } from 'node:events';
 import test from 'node:test';
 import app from '../src/app.js';
@@ -70,4 +71,45 @@ test('online payment callback rejects an invalid signature before database acces
 
   assert.equal(response.status, 401);
   assert.equal(payload.message, 'Payment callback signature is invalid.');
+});
+
+test('Razorpay webhook rejects invalid signatures before database access', async (context) => {
+  const previousSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+  process.env.RAZORPAY_WEBHOOK_SECRET = 'test-razorpay-webhook-secret-12345';
+  context.after(() => {
+    if (previousSecret === undefined) delete process.env.RAZORPAY_WEBHOOK_SECRET;
+    else process.env.RAZORPAY_WEBHOOK_SECRET = previousSecret;
+  });
+  const baseUrl = await startServer(context);
+  const response = await fetch(`${baseUrl}/api/payments/razorpay/webhook`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Razorpay-Signature': '00' },
+    body: JSON.stringify({ event: 'payment.captured' }),
+  });
+  const payload = await response.json();
+
+  assert.equal(response.status, 401);
+  assert.equal(payload.message, 'Razorpay webhook signature is invalid.');
+});
+
+test('Razorpay webhook signature uses the exact raw body and acknowledges unrelated events', async (context) => {
+  const previousSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+  const secret = 'test-razorpay-webhook-secret-12345';
+  process.env.RAZORPAY_WEBHOOK_SECRET = secret;
+  context.after(() => {
+    if (previousSecret === undefined) delete process.env.RAZORPAY_WEBHOOK_SECRET;
+    else process.env.RAZORPAY_WEBHOOK_SECRET = previousSecret;
+  });
+  const baseUrl = await startServer(context);
+  const rawBody = JSON.stringify({ event: 'order.paid' });
+  const signature = createHmac('sha256', secret).update(rawBody).digest('hex');
+  const response = await fetch(`${baseUrl}/api/payments/razorpay/webhook`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Razorpay-Signature': signature },
+    body: rawBody,
+  });
+  const payload = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(payload.data, { received: true, ignored: true });
 });

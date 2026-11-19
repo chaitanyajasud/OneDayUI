@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 const paymentMethods = new Map([
   ['cash', { name: 'Cash', value: 1 }],
   ['online', { name: 'Online', value: 2 }],
+  ['upi', { name: 'Online', value: 2 }],
 ]);
 
 export const paymentStatuses = new Map([
@@ -11,6 +12,16 @@ export const paymentStatuses = new Map([
   [3, 'Failed'],
   [4, 'Refunded'],
 ]);
+
+const FREE_DELIVERY_THRESHOLD_CENTS = 4500;
+const DELIVERY_FEE_CENTS = 495;
+
+export function calculateShippingCents(subtotalCents) {
+  if (!Number.isSafeInteger(subtotalCents) || subtotalCents < 0) {
+    throw new Error('Order subtotal is invalid.');
+  }
+  return subtotalCents >= FREE_DELIVERY_THRESHOLD_CENTS ? 0 : DELIVERY_FEE_CENTS;
+}
 
 export function resolvePaymentMethod(value) {
   if (typeof value === 'number' && (value === 1 || value === 2)) {
@@ -22,7 +33,7 @@ export function resolvePaymentMethod(value) {
     const method = paymentMethods.get(normalized);
     if (method) return method;
   }
-  const error = new Error('Payment method must be Cash or Online.');
+  const error = new Error('Payment method must be Cash, Online, or UPI.');
   error.statusCode = 400;
   throw error;
 }

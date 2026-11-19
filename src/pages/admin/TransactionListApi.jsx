@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import ApiFeedback from '../../components/ApiFeedback.jsx';
 import { useLocale } from '../../locales/LocaleContext.jsx';
 import { listTransactions } from '../../services/orderService.js';
+import { formatCurrency } from '../../services/currency.js';
 import { PageHeading } from './AdminShared.jsx';
 
 export default function TransactionListApi() {
@@ -36,7 +37,7 @@ export default function TransactionListApi() {
     </div>
     <ApiFeedback loading={loading} error={error} loadingLabel={t('Loading transactions...')} errorLabel={t('Could not load transactions:')} onRetry={() => setReloadKey((key) => key + 1)} />
     {!loading && !error && <section className="panel data-panel"><div className="table-scroll"><table><thead><tr><th>{t('Date')}</th><th>{t('Customer')}</th><th>{t('Type')}</th><th>{t('Method')}</th><th>{t('Status')}</th><th>{t('Debit')}</th><th>{t('Credit')}</th><th>{t('Description')}</th></tr></thead><tbody>
-      {result.items.map((row) => <tr key={row.transactionId}><td>{new Date(row.createdAt).toLocaleString()}</td><td>{row.customerId ?? '—'}</td><td>{t(['', 'Credit sale', 'Payment received', 'Refund', 'Adjustment'][row.transactionType] ?? 'Payment')}</td><td>{row.paymentMethod ? t(row.paymentMethod) : '—'}</td><td>{row.paymentStatus ? t(row.paymentStatus) : '—'}</td><td>{Number(row.debit).toFixed(2)}</td><td>{Number(row.credit).toFixed(2)}</td><td>{row.description}</td></tr>)}
+      {result.items.map((row) => <tr key={row.transactionId}><td>{new Date(row.createdAt).toLocaleString()}</td><td>{row.customerId ?? '—'}</td><td>{t(['', 'Credit sale', 'Payment received', 'Refund', 'Adjustment'][row.transactionType] ?? 'Payment')}</td><td>{row.paymentMethod ? t(row.paymentMethod) : '—'}</td><td>{row.paymentStatus ? t(row.paymentStatus) : '—'}</td><td>{formatCurrency(row.debit)}</td><td>{formatCurrency(row.credit)}</td><td>{row.description}</td></tr>)}
       {!result.items.length && <tr><td colSpan="8">{t('No transactions found.')}</td></tr>}
     </tbody></table></div><p className="table-count">{t('{count} transactions', { count: result.total })}</p></section>}
   </>;
