@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useLocale } from '../../locales/LocaleContext.jsx';
 import { formatCurrency } from '../../services/currency.js';
 import { createOrder, createPayment, verifyRazorpayPayment } from '../../services/orderService.js';
+import { openRazorpayCheckout } from '../../services/razorpayCheckout.js';
 
 function makeKey() {
   return globalThis.crypto?.randomUUID?.() ?? `checkout-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -61,64 +62,6 @@ function clearCheckoutKeys(keys) {
   } catch (error) {
     console.error('Could not clear completed checkout retry keys.', error);
   }
-}
-
-function loadRazorpayCheckout() {
-  if (window.Razorpay) return Promise.resolve(window.Razorpay);
-  return new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    script.async = true;
-    script.onload = () => {
-      if (window.Razorpay) resolve(window.Razorpay);
-      else {
-        script.remove();
-        reject(new Error('Razorpay checkout did not initialize.'));
-      }
-    };
-    script.onerror = () => {
-      script.remove();
-      reject(new Error('Could not load Razorpay checkout. Check your connection and try again.'));
-    };
-    document.body.appendChild(script);
-  });
-}
-
-function openRazorpayCheckout(payment, verify, paymentMethod) {
-  return loadRazorpayCheckout().then((Razorpay) => new Promise((resolve, reject) => {
-    const checkout = new Razorpay({
-      key: payment.gateway.keyId,
-      order_id: payment.gateway.orderId,
-      amount: payment.gateway.amount,
-      currency: payment.gateway.currency,
-      ...(paymentMethod === 'UPI' ? {
-        method: {
-          upi: true,
-          card: false,
-          netbanking: false,
-          wallet: false,
-          emi: false,
-          paylater: false,
-        },
-      } : {}),
-      name: 'RetailShop',
-      description: 'RetailShop order payment',
-      handler: async (response) => {
-        try {
-          resolve(await verify(response));
-        } catch (error) {
-          reject(error);
-        }
-      },
-      modal: {
-        ondismiss: () => reject(new Error('Payment was not completed. Your basket is unchanged.')),
-      },
-    });
-    checkout.on('payment.failed', (event) => {
-      reject(new Error(event.error?.description || 'Razorpay could not complete the payment.'));
-    });
-    checkout.open();
-  }));
 }
 
 export default function CheckoutApi({ cart, clearCart }) {

@@ -1,10 +1,10 @@
-import { apiRequest, resolveApiUrl } from './apiClient.js';
+import { apiRequest, requireArrayResponse, resolveApiUrl } from './apiClient.js';
 
 const ROUTE = '/product-images';
 
 export async function listProductImages(productId, options = {}) {
   const result = await apiRequest(`${ROUTE}/product/${encodeURIComponent(productId)}`, options);
-  const images = Array.isArray(result) ? result : result?.items ?? result?.Items ?? [];
+  const images = requireArrayResponse(result, 'product images');
   return images.map((image) => ({
     id: image.productImageId ?? image.ProductImageId ?? image.id ?? image.Id,
     url: resolveApiUrl(image.imageUrl ?? image.ImageUrl ?? ''),

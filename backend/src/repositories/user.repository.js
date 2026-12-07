@@ -55,23 +55,35 @@ export async function createUser(user) {
   return mapUser(result.recordset[0]);
 }
 
-export async function listUsers({ search, offset, pageSize }) {
+export async function listUsers({ search, role, status, offset, pageSize }) {
   const pool = await getDatabasePool();
+  const resolvedRole = role === undefined ? null : resolveUserRole(role);
+  const roleValue = resolvedRole === null
+    ? null
+    : usesTextRole() ? resolvedRole.name : resolvedRole.value;
+  const roleType = usesTextRole() ? sql.NVarChar(100) : sql.Int;
+  const rolePredicate = usesTextRole()
+    ? '(@Role IS NULL OR [Role] = @Role OR (@Role = N\'Customer\' AND [Role] = N\'User\'))'
+    : '(@Role IS NULL OR [Role] = @Role)';
+  const predicate = `${rolePredicate}
+    AND (@Status IS NULL OR [Status] = @Status)
+    AND (@Search IS NULL OR FirstName LIKE @Search OR LastName LIKE @Search
+      OR Email LIKE @Search OR PhoneNumber LIKE @Search OR LoginName LIKE @Search)`;
   const request = pool.request()
     .input('Search', sql.NVarChar(100), search ? `%${search}%` : null)
+    .input('Role', roleType, roleValue)
+    .input('Status', sql.Int, status ?? null)
     .input('Offset', sql.Int, offset)
     .input('PageSize', sql.Int, pageSize);
   const result = await request.query(`
     SELECT ${publicColumns}
     FROM ${userTable()}
-    WHERE @Search IS NULL OR FirstName LIKE @Search OR LastName LIKE @Search
-      OR Email LIKE @Search OR PhoneNumber LIKE @Search OR LoginName LIKE @Search
+    WHERE ${predicate}
     ORDER BY Id
     OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY;
     SELECT COUNT_BIG(1) AS Total
     FROM ${userTable()}
-    WHERE @Search IS NULL OR FirstName LIKE @Search OR LastName LIKE @Search
-      OR Email LIKE @Search OR PhoneNumber LIKE @Search OR LoginName LIKE @Search;
+    WHERE ${predicate};
   `);
   return {
     items: result.recordsets[0].map(mapUser),

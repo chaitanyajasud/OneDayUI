@@ -54,6 +54,8 @@ export const userIdSchema = z.object({
 
 export const userListQuerySchema = z.object({
   search: z.string().trim().max(100).optional().default(''),
+  role: z.enum(['Admin', 'CSR', 'Customer', 'User']).optional(),
+  status: z.coerce.number().int().min(0).max(1).optional(),
   page: z.coerce.number().int().positive().default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(25),
 });

@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { loginSchema, registerUserSchema } from '../src/validators/user.validators.js';
+import {
+  loginSchema,
+  registerUserSchema,
+  userListQuerySchema,
+} from '../src/validators/user.validators.js';
 
 test('customer registration accepts the existing frontend DTO fields', () => {
   const result = registerUserSchema.safeParse({
@@ -26,4 +30,17 @@ test('password validation enforces bcrypt byte length', () => {
     password: '\u{1F512}'.repeat(19),
   });
   assert.equal(result.success, false);
+});
+
+test('user search can be restricted to active customers', () => {
+  const result = userListQuerySchema.safeParse({
+    search: 'Maya',
+    role: 'Customer',
+    status: '1',
+    page: '1',
+    pageSize: '8',
+  });
+  assert.equal(result.success, true);
+  assert.equal(result.data.status, 1);
+  assert.equal(userListQuerySchema.safeParse({ role: 'Manager' }).success, false);
 });

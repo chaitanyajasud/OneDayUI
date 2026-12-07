@@ -6,8 +6,8 @@ import { uploadDirectory } from './middleware/upload-image.js';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
 import authRoutes from './routes/auth.routes.js';
 import catalogRoutes from './routes/catalog.routes.js';
-import contentRoutes from './routes/content.routes.js';
 import healthRoutes from './routes/health.routes.js';
+import localeRoutes from './routes/locale.routes.js';
 import productImageRoutes from './routes/product-image.routes.js';
 import transactionRoutes from './routes/transaction.routes.js';
 import userRoutes from './routes/user.routes.js';
@@ -47,7 +47,7 @@ app.use(express.json({
 }));
 app.use('/uploads', express.static(uploadDirectory, { fallthrough: false, dotfiles: 'deny', index: false }));
 app.use('/api', healthRoutes);
-app.use('/api', contentRoutes);
+app.use('/api', localeRoutes);
 app.use('/api/User', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api', catalogRoutes);

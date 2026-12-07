@@ -2,7 +2,7 @@ import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { hasAuthToken } from '../services/apiClient.js';
 import AdminLayout from '../layouts/AdminLayout.jsx';
 import CustomerLayout from '../layouts/CustomerLayout.jsx';
-import Dashboard from '../pages/admin/DashboardApi.jsx';
+import Dashboard from '../pages/admin/Dashboard.jsx';
 import PaymentQueue from '../pages/admin/PaymentQueue.jsx';
 import OrderListApi from '../pages/admin/OrderListApi.jsx';
 import TransactionListApi from '../pages/admin/TransactionListApi.jsx';
@@ -13,6 +13,7 @@ import ProductList from '../pages/admin/ProductList.jsx';
 import UpdateProduct from '../pages/admin/UpdateProduct.jsx';
 import AddCategory from '../pages/admin/AddCategory.jsx';
 import AddProductImage from '../pages/admin/AddProductImage.jsx';
+import AddOrder from '../pages/admin/AddOrder.jsx';
 import UserSearch from '../pages/admin/UserSearch.jsx';
 import UserDetails from '../pages/admin/UserDetails.jsx';
 import UserRegistration from '../pages/admin/UserRegistration.jsx';
@@ -44,6 +45,7 @@ export default function AppRoutes({ cart, addToCart, changeQuantity, clearCart }
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="payments" element={<PaymentQueue />} />
           <Route path="orders" element={<OrderListApi />} />
+          <Route path="orders/new" element={<AddOrder />} />
           <Route path="orders/:id" element={<OrderDetailsApi />} />
           <Route path="transactions" element={<TransactionListApi />} />
           <Route path="categories" element={<CategoryList />} />

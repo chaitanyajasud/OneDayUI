@@ -2,8 +2,12 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import test from 'node:test';
 import app from '../src/app.js';
-import { inventoryUpdateSchema } from '../src/validators/catalog.validators.js';
-import { orderSchema, paymentCallbackSchema } from '../src/validators/transaction.validators.js';
+import {
+  catalogIdSchema,
+  inventoryUpdateSchema,
+  productImageIdSchema,
+} from '../src/validators/catalog.validators.js';
+import { orderSchema, paymentCallbackSchema, reportQuerySchema } from '../src/validators/transaction.validators.js';
 
 async function startServer(context) {
   const server = app.listen(0, '127.0.0.1');
@@ -34,6 +38,13 @@ test('inventory updates require exactly one nonnegative quantity or delta', () =
   assert.equal(inventoryUpdateSchema.safeParse({ quantity: -1 }).success, false);
 });
 
+test('catalog and product-image IDs must be positive integers', () => {
+  assert.equal(catalogIdSchema.safeParse({ id: '12' }).success, true);
+  assert.equal(productImageIdSchema.safeParse({ id: '12' }).success, true);
+  assert.equal(catalogIdSchema.safeParse({ id: 'invalid' }).success, false);
+  assert.equal(productImageIdSchema.safeParse({ id: '0' }).success, false);
+});
+
 test('order credit-sale flag is a JSON boolean and callback payload is validated', () => {
   assert.equal(orderSchema.safeParse({ items: [{ productId: 1, quantity: 1 }], creditSale: false }).success, true);
   assert.equal(orderSchema.safeParse({ items: [{ productId: 1, quantity: 1 }], creditSale: 'false' }).success, false);
@@ -42,5 +53,16 @@ test('order credit-sale flag is a JSON boolean and callback payload is validated
     status: 'Successful',
     amount: 10,
     referenceNumber: 'test-reference',
+  }).success, true);
+});
+
+test('dashboard report date range rejects an end date before its start date', () => {
+  assert.equal(reportQuerySchema.safeParse({
+    startDate: '2026-12-02T00:00:00.000Z',
+    endDate: '2026-12-01T23:59:59.999Z',
+  }).success, false);
+  assert.equal(reportQuerySchema.safeParse({
+    startDate: '2026-12-01T00:00:00.000Z',
+    endDate: '2026-12-02T00:00:00.000Z',
   }).success, true);
 });

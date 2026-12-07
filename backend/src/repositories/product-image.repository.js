@@ -1,5 +1,5 @@
 import sql from 'mssql/msnodesqlv8.js';
-import { getDatabasePool } from '../config/database.js';
+import { getDatabasePool, rollbackDatabaseTransaction } from '../config/database.js';
 
 function mapImage(row) {
   return {
@@ -51,7 +51,7 @@ export async function createProductImage(image) {
     await transaction.commit();
     return mapImage(result.recordset[0]);
   } catch (error) {
-    await transaction.rollback();
+    await rollbackDatabaseTransaction(transaction);
     throw error;
   }
 }
@@ -97,7 +97,7 @@ export async function updateProductImage(imageId, updates) {
     await transaction.commit();
     return { ...mapImage(result.recordset[0]), previousImageUrl: current.ImageUrl };
   } catch (error) {
-    await transaction.rollback().catch(() => {});
+    await rollbackDatabaseTransaction(transaction);
     throw error;
   }
 }
@@ -123,7 +123,7 @@ export async function deleteProductImage(imageId) {
     await transaction.commit();
     return deleted?.ImageUrl ?? null;
   } catch (error) {
-    await transaction.rollback().catch(() => {});
+    await rollbackDatabaseTransaction(transaction);
     throw error;
   }
 }

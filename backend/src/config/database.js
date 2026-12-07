@@ -87,7 +87,11 @@ function databaseConfig() {
 
 export function getDatabasePool() {
   if (!poolPromise) {
-    poolPromise = new sql.ConnectionPool(databaseConfig()).connect().catch((error) => {
+    const pool = new sql.ConnectionPool(databaseConfig());
+    pool.on('error', (error) => {
+      console.error('SQL Server connection pool error.', error);
+    });
+    poolPromise = pool.connect().catch((error) => {
       poolPromise = undefined;
       throw error;
     });
@@ -105,7 +109,16 @@ export function getUserTableSqlName() {
 
 export async function closeDatabasePool() {
   if (!poolPromise) return;
-  const currentPool = await poolPromise.catch(() => null);
+  const pendingPool = poolPromise;
   poolPromise = undefined;
-  if (currentPool) await currentPool.close();
+  const currentPool = await pendingPool;
+  await currentPool.close();
+}
+
+export async function rollbackDatabaseTransaction(transaction) {
+  try {
+    await transaction.rollback();
+  } catch (error) {
+    console.error('Could not roll back a SQL transaction.', error);
+  }
 }

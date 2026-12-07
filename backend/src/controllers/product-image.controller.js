@@ -18,6 +18,14 @@ function badRequest(message) {
   return error;
 }
 
+async function removeFile(filePath, operation) {
+  try {
+    await unlink(filePath);
+  } catch (error) {
+    if (error.code !== 'ENOENT') console.error(`Could not ${operation} "${filePath}".`, error);
+  }
+}
+
 function matchesImageSignature(buffer, contentType) {
   if (contentType === 'image/jpeg') return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
   if (contentType === 'image/png') return buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
@@ -56,7 +64,7 @@ export async function uploadImageForProduct(request, response, next) {
     });
     success(response, image, 'Product image uploaded successfully.', 201);
   } catch (error) {
-    await unlink(file.path).catch(() => {});
+    await removeFile(file.path, 'remove an unsuccessful image upload');
     next(error);
   }
 }
@@ -71,7 +79,7 @@ export async function removeImage(request, response, next) {
     }
     if (imageUrl.startsWith('/uploads/')) {
       const filePath = path.resolve(uploadDirectory, path.basename(imageUrl));
-      await unlink(filePath).catch(() => {});
+      await removeFile(filePath, 'remove a deleted product image');
     }
     success(response, null, 'Product image deleted successfully.');
   } catch (error) {
@@ -104,12 +112,12 @@ export async function updateImage(request, response, next) {
     }
     if (file && result.previousImageUrl?.startsWith('/uploads/')) {
       const previousPath = path.resolve(uploadDirectory, path.basename(result.previousImageUrl));
-      await unlink(previousPath).catch(() => {});
+      await removeFile(previousPath, 'remove a replaced product image');
     }
     const { previousImageUrl: _previousImageUrl, ...image } = result;
     success(response, image, 'Product image updated successfully.');
   } catch (error) {
-    if (file) await unlink(file.path).catch(() => {});
+    if (file) await removeFile(file.path, 'remove an unsuccessful image update');
     next(error);
   }
 }

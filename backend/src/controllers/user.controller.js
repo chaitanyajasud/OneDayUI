@@ -1,5 +1,6 @@
 import { deactivateUser, findUserById, listUsers, updateUser } from '../repositories/user.repository.js';
 import { createManagedUser, login, registerCustomer } from '../services/auth.service.js';
+import { isUniqueConstraintError } from '../utils/sql-errors.js';
 import { resolveUserRole } from '../utils/user-role.js';
 
 function success(response, data, message, status = 200) {
@@ -10,10 +11,6 @@ function notFound() {
   const error = new Error('User not found.');
   error.statusCode = 404;
   return error;
-}
-
-function isUniqueConstraintError(error) {
-  return error?.number === 2601 || error?.number === 2627;
 }
 
 export async function register(request, response, next) {
@@ -39,8 +36,8 @@ export function getProfile(request, response) {
 
 export async function getUsers(request, response, next) {
   try {
-    const { search, page, pageSize } = request.validated.query;
-    const result = await listUsers({ search, offset: (page - 1) * pageSize, pageSize });
+    const { search, role, status, page, pageSize } = request.validated.query;
+    const result = await listUsers({ search, role, status, offset: (page - 1) * pageSize, pageSize });
     success(response, { ...result, page, pageSize }, 'Users retrieved successfully.');
   } catch (error) {
     next(error);

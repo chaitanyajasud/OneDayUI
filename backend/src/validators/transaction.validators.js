@@ -4,6 +4,10 @@ const paymentMethod = z.union([
   z.enum(['Cash', 'Online', 'UPI', '1', '2']),
   z.number().int().min(1).max(2),
 ]);
+const sqlGuid = z.string().regex(
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+  'Invalid UUID',
+);
 
 export const orderSchema = z.object({
   customerId: z.coerce.number().int().positive().optional(),
@@ -14,8 +18,8 @@ export const orderSchema = z.object({
   }).strict()).min(1).max(100),
 }).strict();
 
-export const orderIdSchema = z.object({ id: z.string().uuid() });
-export const paymentIdSchema = z.object({ paymentId: z.string().uuid() });
+export const orderIdSchema = z.object({ id: sqlGuid });
+export const paymentIdSchema = z.object({ paymentId: sqlGuid });
 
 export const orderListQuerySchema = z.object({
   customerId: z.coerce.number().int().positive().optional(),
@@ -70,10 +74,18 @@ export const shopEntrySchema = z.object({
 export const reportQuerySchema = z.object({
   startDate: z.string().datetime({ offset: true }).optional(),
   endDate: z.string().datetime({ offset: true }).optional(),
+}).superRefine(({ startDate, endDate }, context) => {
+  if (startDate && endDate && Date.parse(startDate) > Date.parse(endDate)) {
+    context.addIssue({
+      code: 'custom',
+      path: ['endDate'],
+      message: 'End date must be on or after start date.',
+    });
+  }
 });
 
 export const paymentCallbackSchema = z.object({
-  paymentId: z.string().uuid(),
+  paymentId: sqlGuid,
   status: z.enum(['Successful', 'Failed']),
   amount: z.coerce.number().finite().positive(),
   referenceNumber: z.string().trim().min(1).max(150),

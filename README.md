@@ -9,9 +9,9 @@ React storefront and administration UI with a separate Express/SQL Server API.
 3. Copy `backend/.env.example` to `backend/.env`, set SQL Server connection details, `DB_USER_TABLE`, `JWT_SECRET`, and `CORS_ORIGINS`.
 4. Review the SQL resources, choose the correct user table, then run `backend/sql/create-all.sql` in SQLCMD mode against the intended database. These scripts do not create a database or run automatically.
 5. If the selected database has no active admin, configure `BOOTSTRAP_ADMIN_*` locally and run `npm --prefix backend run seed:admin` once; remove the bootstrap password afterward.
-6. Start the API with `npm --prefix backend run dev` and the storefront with `npm run dev`.
+6. Start both the API and storefront together with `npm run dev` from the project root. Press Ctrl+C to stop both services.
 
-The API listens on `0.0.0.0:5001`; Vite listens on `0.0.0.0:5173` and proxies `/api` and `/uploads` to the backend. `VITE_API_PROXY_TARGET` can override the proxy target, and `VITE_API_BASE_URL` can override the browser API base. Both are in `.env.example`. For VS Code port forwarding, forward ports 5173 and 5001; use the actual forwarded origins in these environment settings and in backend `CORS_ORIGINS` when the browser calls the API directly.
+The API listens on `0.0.0.0:5001`; Vite listens on `0.0.0.0:5173` and proxies `/api` and `/uploads` to the backend. `VITE_API_PROXY_TARGET` can override the proxy target, and `VITE_API_BASE_URL` can override the browser API base. Both are in `.env.example`. For VS Code port forwarding, forward ports 5173 and 5001; use the actual forwarded origins in these environment settings and in backend `CORS_ORIGINS` when the browser calls the API directly. To run either service on its own during development, use `npm run dev:web` or `npm run dev:api`.
 
 ## Features
 
@@ -24,4 +24,4 @@ The API listens on `0.0.0.0:5001`; Vite listens on `0.0.0.0:5173` and proxies `/
 
 Frontend admin route visibility is not security; the API enforces roles and record ownership. Razorpay keys and webhook secrets belong only in the backend's environment/secret store; follow [backend/README.md](backend/README.md) to configure and test live payments before launch. Existing stored product amounts are treated as INR without automatic conversion; new orders include the configured ₹4.95 delivery fee below ₹45 and persist it separately. The Postman collection is [backend/postman/MedShop.postman_collection.json](backend/postman/MedShop.postman_collection.json).
 
-The interface supports Marathi and English. Translation resources are `src/locales/mr.json` and `src/locales/en.json`.
+The interface supports Marathi and English. Shared translations and page-specific resources are stored under `src/locales/en/` and `src/locales/mr/`; the frontend reads these JSON files directly, and `npm run validate:locales` checks parity and static translation keys. In development, an authenticated admin can use the content editor to update existing JSON keys. Production builds do not expose the editor or the JSON write endpoint.

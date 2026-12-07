@@ -20,7 +20,8 @@ router.get('/health/database', async (_request, response, next) => {
       message: 'Database connection is healthy',
       data: { status: 'ok', database: 'connected' },
     });
-  } catch {
+  } catch (databaseError) {
+    console.error('Database health check failed.', databaseError);
     const error = new Error('Database is unavailable or not configured.');
     error.statusCode = 503;
     next(error);

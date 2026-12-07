@@ -15,12 +15,20 @@ export default function DashboardApi() {
 
   useEffect(() => {
     const controller = new AbortController();
+    let active = true;
     setLoading(true);
+    setError(null);
+    setSummary(null);
     getDashboardSummary({}, { signal: controller.signal })
-      .then(setSummary)
-      .catch((requestError) => { if (requestError.name !== 'AbortError') setError(requestError); })
-      .finally(() => setLoading(false));
-    return () => controller.abort();
+      .then((result) => { if (active) setSummary(result); })
+      .catch((requestError) => {
+        if (active && requestError.name !== 'AbortError') setError(requestError);
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, [reloadKey]);
 
   return <>

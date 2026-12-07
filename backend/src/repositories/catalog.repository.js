@@ -1,5 +1,5 @@
 import sql from 'mssql/msnodesqlv8.js';
-import { getDatabasePool } from '../config/database.js';
+import { getDatabasePool, rollbackDatabaseTransaction } from '../config/database.js';
 
 const productColumns = `
   p.ProductId, p.Name, p.Description, p.Price, p.CategoryId, c.Name AS CategoryName,
@@ -80,7 +80,7 @@ export async function createProduct(product) {
 
     const inserted = await new sql.Request(transaction)
       .input('Name', sql.NVarChar(200), product.name)
-      .input('Description', sql.NVarChar(sql.MAX), product.description || null)
+      .input('Description', sql.NVarChar(sql.MAX), product.description ?? '')
       .input('Price', sql.Decimal(18, 2), product.price)
       .input('CategoryId', sql.Int, product.categoryId)
       .query(`INSERT INTO dbo.Products (Name, Description, Price, CategoryId)
@@ -90,11 +90,11 @@ export async function createProduct(product) {
     await new sql.Request(transaction)
       .input('ProductId', sql.Int, productId)
       .input('Quantity', sql.Int, product.inventory)
-      .query('INSERT INTO dbo.Inventories (ProductId, Quantity) VALUES (@ProductId, @Quantity)');
+      .query('INSERT INTO dbo.Inventories (Id, ProductId, Quantity) VALUES (NEWID(), @ProductId, @Quantity)');
     await transaction.commit();
     return findProduct(productId);
   } catch (error) {
-    await transaction.rollback();
+    await rollbackDatabaseTransaction(transaction);
     throw error;
   }
 }
@@ -110,7 +110,7 @@ export async function updateProduct(id, updates) {
     for (const [key, [column, type]] of Object.entries(fields)) {
       if (updates[key] === undefined) continue;
       assignments.push(`[${column}] = @${column}`);
-      request.input(column, type, updates[key] || (key === 'description' ? null : updates[key]));
+      request.input(column, type, key === 'description' ? updates[key] ?? '' : updates[key]);
     }
     if (updates.categoryId !== undefined) {
       const category = await new sql.Request(transaction).input('CategoryId', sql.Int, updates.categoryId)
@@ -140,7 +140,7 @@ export async function updateProduct(id, updates) {
     await transaction.commit();
     return findProduct(id);
   } catch (error) {
-    await transaction.rollback().catch(() => {});
+    await rollbackDatabaseTransaction(transaction);
     throw error;
   }
 }
@@ -191,7 +191,7 @@ export async function createCategory(category) {
   const pool = await getDatabasePool();
   const result = await pool.request()
     .input('Name', sql.NVarChar(150), category.name)
-    .input('Description', sql.NVarChar(4000), category.description || null)
+    .input('Description', sql.NVarChar(4000), category.description ?? '')
     .query(`INSERT INTO dbo.Categories (Name, Description)
       OUTPUT INSERTED.Id AS CategoryId, INSERTED.Name, INSERTED.Description
       VALUES (@Name, @Description)`);
@@ -209,7 +209,7 @@ export async function updateCategory(id, updates) {
   }
   if (updates.description !== undefined) {
     assignments.push('Description = @Description');
-    request.input('Description', sql.NVarChar(4000), updates.description || null);
+    request.input('Description', sql.NVarChar(4000), updates.description ?? '');
   }
   const result = await request.query(`UPDATE dbo.Categories SET ${assignments.join(', ')} OUTPUT INSERTED.Id WHERE Id = @Id`);
   return result.recordset.length ? findCategory(id) : null;

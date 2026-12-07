@@ -42,7 +42,7 @@ export const imageQuerySchema = z.object({
 });
 
 export const catalogIdSchema = z.object({
-  id,
+  id: z.coerce.number().int().positive(),
 });
 
 export const productImageProductIdSchema = z.object({
@@ -50,7 +50,7 @@ export const productImageProductIdSchema = z.object({
 });
 
 export const productImageIdSchema = z.object({
-  id,
+  id: z.coerce.number().int().positive(),
 });
 
 export const inventoryIdSchema = z.object({

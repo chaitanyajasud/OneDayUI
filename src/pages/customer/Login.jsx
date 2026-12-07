@@ -34,9 +34,9 @@ export default function Login() {
   return <section className="login-page">
     <div className="login-heading">
       <span className="empty-icon"><LockKeyhole size={22} /></span>
-      <span className="eyebrow">{t('GOOD FOOD, GROWN CLOSE')}</span>
+      <span className="eyebrow">{t('GOOD_FOOD_GROWN_CLOSE')}</span>
       <h1>{t('Welcome back')}</h1>
-      <p>{t('Sign in to your RetailShop account.')}</p>
+      <p>{t('Sign_in_to_account')}</p>
     </div>
     <form className="panel login-form" onSubmit={handleSubmit}>
       <label className="field">{t('Login name')}<input name="loginName" type="text" required autoComplete="username" /></label>

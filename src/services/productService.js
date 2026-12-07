@@ -1,4 +1,4 @@
-import { apiRequest, resolveApiUrl } from './apiClient.js';
+import { apiRequest, requireArrayResponse, resolveApiUrl } from './apiClient.js';
 
 const ROUTE = '/products';
 
@@ -56,9 +56,17 @@ export function toProductDto(product) {
   };
 }
 
-export async function listProducts(options = {}) {
-  const result = await apiRequest(ROUTE, options);
-  const rows = Array.isArray(result) ? result : result?.items ?? result?.Items ?? [];
+export async function listProducts({
+  search = '',
+  categoryId,
+  page = 1,
+  pageSize = 50,
+  ...requestOptions
+} = {}) {
+  const params = new URLSearchParams({ search, page, pageSize });
+  if (categoryId !== undefined) params.set('categoryId', categoryId);
+  const result = await apiRequest(`${ROUTE}?${params}`, requestOptions);
+  const rows = requireArrayResponse(result, 'products');
   return rows.map(normalizeProduct);
 }
 
@@ -123,7 +131,7 @@ export async function getCategory(id, options = {}) {
 
 export async function listCategories(options = {}) {
   const result = await apiRequest(`${ROUTE}/Category`, options);
-  const rows = Array.isArray(result) ? result : result?.items ?? result?.Items ?? [];
+  const rows = requireArrayResponse(result, 'categories');
   return rows.map(normalizeCategory);
 }
 

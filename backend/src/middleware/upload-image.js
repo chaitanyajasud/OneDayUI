@@ -23,7 +23,11 @@ export const uploadImage = multer({
   storage,
   limits: { fileSize: 10 * 1024 * 1024, files: 1 },
   fileFilter: (_request, file, callback) => {
-    if (!extensions.has(file.mimetype)) return callback(new Error('Only JPEG, PNG, and WebP images are allowed.'));
+    if (!extensions.has(file.mimetype)) {
+      const error = new Error('Only JPEG, PNG, and WebP images are allowed.');
+      error.statusCode = 400;
+      return callback(error);
+    }
     callback(null, true);
   },
 }).single('Image');

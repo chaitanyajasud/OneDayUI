@@ -2,6 +2,7 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { getBcryptRounds, getJwtExpiresIn, getJwtSecret } from '../config/auth.js';
 import { createUser, findUserForLogin } from '../repositories/user.repository.js';
+import { isUniqueConstraintError } from '../utils/sql-errors.js';
 import { resolveUserRole } from '../utils/user-role.js';
 
 function publicUser(user) {
@@ -21,10 +22,6 @@ function conflictError(message) {
   const error = new Error(message);
   error.statusCode = 409;
   return error;
-}
-
-function isUniqueConstraintError(error) {
-  return error?.number === 2601 || error?.number === 2627;
 }
 
 export async function registerCustomer(input) {

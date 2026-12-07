@@ -1,5 +1,6 @@
 import sql from 'mssql/msnodesqlv8.js';
-import { getDatabasePool } from '../config/database.js';
+import { getDatabasePool, getUserTableSqlName, rollbackDatabaseTransaction } from '../config/database.js';
+import { isUniqueConstraintError } from '../utils/sql-errors.js';
 import {
   amountToCents,
   calculateShippingCents,
@@ -21,18 +22,30 @@ function httpError(statusCode, message) {
   return error;
 }
 
-function isUniqueConstraintError(error) {
-  return error?.number === 2601 || error?.number === 2627;
-}
-
 function sameHash(left, right) {
   return Buffer.isBuffer(left) && Buffer.isBuffer(right) && left.length === right.length && left.equals(right);
+}
+
+async function assertActiveCustomer(transaction, customerId) {
+  const customerRoleCondition = process.env.DB_USER_TABLE === 'One_User'
+    ? "[Role] IN (N'Customer', N'User')"
+    : '[Role] = 2';
+  const result = await new sql.Request(transaction)
+    .input('CustomerId', sql.Int, customerId)
+    .query(`SELECT Id FROM ${getUserTableSqlName()} WITH (UPDLOCK, HOLDLOCK)
+      WHERE Id = @CustomerId AND [Status] = 1 AND ${customerRoleCondition}`);
+  if (!result.recordset.length) {
+    throw httpError(400, 'Selected user is not an active customer.');
+  }
 }
 
 function mapOrder(row) {
   return {
     orderId: row.OrderId,
     customerId: row.CustomerId,
+    customerName: row.CustomerName,
+    createdByUserId: row.CreatedByUserId,
+    createdByName: row.CreatedByName,
     orderDate: row.OrderDate,
     totalAmount: Number(row.TotalAmount),
     shippingAmount: Number(row.ShippingAmount ?? 0),
@@ -74,10 +87,15 @@ export async function getOrder(orderId, customerId = null) {
   const result = await pool.request()
     .input('OrderId', sql.UniqueIdentifier, orderId)
     .input('CustomerId', sql.Int, customerId)
-    .query(`SELECT o.OrderId, o.CustomerId, o.OrderDate, o.TotalAmount, o.ShippingAmount, o.[Status], o.CreatedAt,
+    .query(`SELECT o.OrderId, o.CustomerId, o.CreatedByUserId,
+      LTRIM(RTRIM(CONCAT(ISNULL(customer.FirstName, N''), N' ', ISNULL(customer.LastName, N'')))) AS CustomerName,
+      LTRIM(RTRIM(CONCAT(ISNULL(creator.FirstName, N''), N' ', ISNULL(creator.LastName, N'')))) AS CreatedByName,
+      o.OrderDate, o.TotalAmount, o.ShippingAmount, o.[Status], o.CreatedAt,
       COALESCE((SELECT oi.OrderItemId, oi.ProductId, oi.ProductName, oi.UnitPrice, oi.Quantity, oi.LineTotal
         FROM transactions.OrderItems AS oi WHERE oi.OrderId = o.OrderId FOR JSON PATH), '[]') AS ItemsJson
       FROM transactions.Orders AS o
+      LEFT JOIN ${getUserTableSqlName()} AS customer ON customer.Id = o.CustomerId
+      LEFT JOIN ${getUserTableSqlName()} AS creator ON creator.Id = o.CreatedByUserId
       WHERE o.OrderId = @OrderId AND (@CustomerId IS NULL OR o.CustomerId = @CustomerId)`);
   return result.recordset[0] ? mapOrder(result.recordset[0]) : null;
 }
@@ -103,6 +121,10 @@ export async function createOrder(input, actor, idempotencyKey) {
       const orderId = replay.recordset[0].OrderId;
       await transaction.commit();
       return getOrder(orderId, actor.role === 'Admin' ? null : actor.userId);
+    }
+
+    if (actor.role === 'Admin' && input.customerId !== undefined) {
+      await assertActiveCustomer(transaction, customerId);
     }
 
     const productRequest = new sql.Request(transaction);
@@ -185,7 +207,7 @@ export async function createOrder(input, actor, idempotencyKey) {
     await transaction.commit();
     return getOrder(orderId, actor.role === 'Admin' ? null : actor.userId);
   } catch (error) {
-    await transaction.rollback().catch(() => {});
+    await rollbackDatabaseTransaction(transaction);
     if (isUniqueConstraintError(error)) {
       const replay = await findOrderByKey(pool, idempotencyKey);
       if (replay) {
@@ -264,7 +286,7 @@ export async function createPayment(orderId, input, actor, idempotencyKey) {
     await transaction.commit();
     return getPayment(paymentId);
   } catch (error) {
-    await transaction.rollback().catch(() => {});
+    await rollbackDatabaseTransaction(transaction);
     if (isUniqueConstraintError(error)) {
       const existing = await pool.request().input('IdempotencyKey', sql.NVarChar(150), idempotencyKey)
         .query('SELECT TOP (1) PaymentId, RequestHash FROM transactions.Payments WHERE IdempotencyKey = @IdempotencyKey');
@@ -371,7 +393,7 @@ async function confirmPaymentCollection(paymentId, actorUserId, expectedMethod, 
     await transaction.commit();
     return getPayment(paymentId);
   } catch (error) {
-    await transaction.rollback().catch(() => {});
+    await rollbackDatabaseTransaction(transaction);
     throw error;
   }
 }
@@ -422,7 +444,7 @@ export async function refundPayment(paymentId) {
     await transaction.commit();
     return getPayment(paymentId);
   } catch (error) {
-    await transaction.rollback().catch(() => {});
+    await rollbackDatabaseTransaction(transaction);
     throw error;
   }
 }
@@ -611,7 +633,7 @@ export async function processOnlinePaymentCallback(input) {
         .query('UPDATE transactions.Payments SET PaymentStatus = 3, ReferenceNumber = @ReferenceNumber WHERE PaymentId = @PaymentId AND PaymentStatus = 1');
       await transaction.commit();
     } catch (error) {
-      await transaction.rollback().catch(() => {});
+      await rollbackDatabaseTransaction(transaction);
       throw error;
     }
     return getPayment(input.paymentId);

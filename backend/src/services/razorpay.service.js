@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import sql from 'mssql/msnodesqlv8.js';
-import { getDatabasePool } from '../config/database.js';
+import { getDatabasePool, rollbackDatabaseTransaction } from '../config/database.js';
 import { amountToCents } from '../utils/transaction-domain.js';
 import { confirmVerifiedOnlinePayment } from './transaction.service.js';
 
@@ -53,13 +53,15 @@ async function razorpayRequest(path, { method = 'GET', body, keyId, keySecret })
       body: body ? JSON.stringify(body) : undefined,
       signal: AbortSignal.timeout(12000),
     });
-  } catch {
+  } catch (error) {
+    console.error('Razorpay request failed.', error);
     throw httpError(502, 'Razorpay could not be reached. Check the API connection and try again.');
   }
   let payload;
   try {
     payload = await response.json();
-  } catch {
+  } catch (error) {
+    console.error('Razorpay returned an unreadable response.', error);
     throw httpError(502, 'Razorpay returned an unreadable response.');
   }
   if (!response.ok) {
@@ -123,7 +125,7 @@ export async function createRazorpayOrder(paymentId, actor) {
       currency: 'INR',
     };
   } catch (error) {
-    await transaction.rollback().catch(() => {});
+    await rollbackDatabaseTransaction(transaction);
     throw error;
   }
 }

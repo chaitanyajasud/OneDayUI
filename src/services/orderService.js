@@ -1,4 +1,4 @@
-import { apiRequest } from './apiClient.js';
+import { ApiError, apiRequest, requireArrayResponse } from './apiClient.js';
 
 function newIdempotencyKey() {
   return globalThis.crypto?.randomUUID?.()
@@ -19,8 +19,19 @@ export function createPayment(orderId, payment, idempotencyKey = newIdempotencyK
     ...options,
     method: 'POST',
     headers: { ...options.headers, 'Idempotency-Key': idempotencyKey },
-    body: { Amount: payment.amount, PaymentMethod: payment.paymentMethod },
+    body: { amount: payment.amount, paymentMethod: payment.paymentMethod },
   });
+}
+
+export async function createCashPayment(orderId, amount, idempotencyKey = newIdempotencyKey(), options = {}) {
+  const payment = await createPayment(orderId, { amount, paymentMethod: 'Cash' }, idempotencyKey, options);
+  const confirmedPayment = payment.paymentStatus === 'Successful'
+    ? payment
+    : await confirmCashPayment(payment.paymentId, options);
+  if (confirmedPayment?.paymentStatus !== 'Successful') {
+    throw new ApiError('Cash payment was not confirmed successfully.', 502, confirmedPayment);
+  }
+  return confirmedPayment;
 }
 
 export function verifyRazorpayPayment(paymentId, payment, options = {}) {
@@ -39,7 +50,7 @@ export async function listOrders({ page = 1, pageSize = 25, customerId, ...optio
   const params = new URLSearchParams({ page, pageSize });
   if (customerId !== undefined) params.set('customerId', customerId);
   const result = await apiRequest(`/orders?${params}`, options);
-  return result?.items ?? [];
+  return requireArrayResponse(result, 'orders');
 }
 
 export function getOrder(orderId, options = {}) {
@@ -48,13 +59,28 @@ export function getOrder(orderId, options = {}) {
 
 export function getDashboardSummary(query = {}, options = {}) {
   const params = new URLSearchParams(query);
-  return apiRequest(`/dashboard/summary?${params}`, options);
+  return apiRequest(`/dashboard/summary?${params}`, options).then((summary) => {
+    const fields = [
+      'totalSales',
+      'cashCollected',
+      'onlineCollected',
+      'creditGiven',
+      'creditCollected',
+      'outstandingCustomerCredit',
+      'refundTotal',
+    ];
+    if (!summary || typeof summary !== 'object' || Array.isArray(summary)
+      || fields.some((field) => typeof summary[field] !== 'number' || !Number.isFinite(summary[field]))) {
+      throw new ApiError('The financial summary response is invalid.', 502, summary);
+    }
+    return summary;
+  });
 }
 
 export async function listPayments({ paymentStatus = 1, page = 1, pageSize = 50, ...options } = {}) {
   const params = new URLSearchParams({ paymentStatus, page, pageSize });
   const result = await apiRequest(`/payments?${params}`, options);
-  return result?.items ?? [];
+  return requireArrayResponse(result, 'payments');
 }
 
 export function confirmCashPayment(paymentId, options = {}) {
