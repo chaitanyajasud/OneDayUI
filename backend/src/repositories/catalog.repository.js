@@ -35,12 +35,14 @@ export async function listProducts(filters) {
   const request = pool.request()
     .input('Search', sql.NVarChar(100), filters.search ? `%${filters.search}%` : null)
     .input('CategoryId', sql.Int, filters.categoryId ?? null)
+    .input('CategoryName', sql.NVarChar(150), filters.categoryName ?? null)
     .input('MinPrice', sql.Decimal(18, 2), filters.minPrice ?? null)
     .input('MaxPrice', sql.Decimal(18, 2), filters.maxPrice ?? null)
     .input('Offset', sql.Int, (filters.page - 1) * filters.pageSize)
     .input('PageSize', sql.Int, filters.pageSize);
   const predicate = `(@Search IS NULL OR p.Name LIKE @Search OR p.Description LIKE @Search)
     AND (@CategoryId IS NULL OR p.CategoryId = @CategoryId)
+    AND (@CategoryName IS NULL OR LOWER(LTRIM(RTRIM(c.Name))) = LOWER(@CategoryName))
     AND (@MinPrice IS NULL OR p.Price >= @MinPrice)
     AND (@MaxPrice IS NULL OR p.Price <= @MaxPrice)`;
   const result = await request.query(`
@@ -49,7 +51,9 @@ export async function listProducts(filters) {
     LEFT JOIN dbo.Inventories AS i ON i.ProductId = p.ProductId
     WHERE ${predicate}
     ORDER BY p.ProductId DESC OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY;
-    SELECT COUNT_BIG(1) AS Total FROM dbo.Products AS p WHERE ${predicate};
+    SELECT COUNT_BIG(1) AS Total FROM dbo.Products AS p
+    INNER JOIN dbo.Categories AS c ON c.Id = p.CategoryId
+    WHERE ${predicate};
   `);
   return {
     items: result.recordsets[0].map(mapProduct),

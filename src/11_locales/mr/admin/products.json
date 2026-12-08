@@ -1,0 +1,17 @@
+{
+  "Search products...": "उत्पादने शोधा...",
+  "Add product": "उत्पादन जोडा",
+  "Search products": "उत्पादने शोधा",
+  "Filter by category": "वर्गानुसार फिल्टर करा",
+  "Filter by status": "स्थितीनुसार फिल्टर करा",
+  "In stock": "साठ्यात उपलब्ध",
+  "Low stock": "साठा कमी",
+  "Edit {product}": "{product} संपादित करा",
+  "Manage {product} images": "{product} ची छायाचित्रे व्यवस्थापित करा",
+  "Create a new product": "नवीन उत्पादन तयार करा",
+  "{count} units": "{count} नग",
+  "Manage your catalog, pricing, and stock levels.": "तुमची उत्पादने, किंमती आणि साठा व्यवस्थापित करा.",
+  "Confirm delete product": "{product} हटवायचे?",
+  "Delete {product}": "{product} हटवा",
+  "No products found.": "उत्पादने आढळली नाहीत."
+}

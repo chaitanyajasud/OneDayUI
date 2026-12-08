@@ -3,7 +3,12 @@ import { readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const localeRoot = fileURLToPath(new URL('../../../src/locales/', import.meta.url));
+const sourceRoot = fileURLToPath(new URL('../../../src/', import.meta.url));
+const localeRoot = path.join(sourceRoot, 'locales');
+const storeLocaleRoots = {
+  '10': path.join(sourceRoot, '10_locales'),
+  '11': path.join(sourceRoot, '11_locales'),
+};
 const scopePattern = /^(?:common|(?:admin|auth|customer)\/[a-z][a-z-]*)$/;
 let writeQueue = Promise.resolve();
 
@@ -92,4 +97,11 @@ export function saveLocaleEdits(edits, rootDirectory = localeRoot) {
   // Keep the queue usable after failures while returning each write's error to its caller.
   writeQueue = write.then(() => undefined, () => undefined);
   return write;
+}
+
+export function saveStoreLocaleEdits(edits, storeId) {
+  if (!Object.hasOwn(storeLocaleRoots, storeId)) {
+    throw createRequestError('Store ID is invalid.', 400);
+  }
+  return saveLocaleEdits(edits, storeLocaleRoots[storeId]);
 }

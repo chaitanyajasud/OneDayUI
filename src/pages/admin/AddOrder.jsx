@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Plus, Printer, Search, Trash2 } from 'lucide-react';
+import { CheckCircle2, MessageCircle, Plus, Printer, Search, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useLocale } from '../../locales/LocaleContext.jsx';
 import { formatCurrency } from '../../services/currency.js';
@@ -7,8 +7,9 @@ import {
   createOrder,
   createCashPayment,
 } from '../../services/orderService.js';
-import { listProducts } from '../../services/productService.js';
+import { listCategories, listProducts } from '../../services/productService.js';
 import { listUsers } from '../../services/userService.js';
+import { createWhatsAppLink } from '../../services/whatsapp.js';
 import { PageHeading } from './AdminShared.jsx';
 import './AddOrder.css';
 
@@ -56,6 +57,9 @@ export default function AddOrder() {
   const [productSearchOpen, setProductSearchOpen] = useState(false);
   const [productLoading, setProductLoading] = useState(false);
   const [productError, setProductError] = useState('');
+  const [categories, setCategories] = useState([]);
+  const [selectedCategoryName, setSelectedCategoryName] = useState('');
+  const [categoryError, setCategoryError] = useState('');
   const [items, setItems] = useState([]);
   const [paymentMode, setPaymentMode] = useState('Cash');
   const [createdOrder, setCreatedOrder] = useState(null);
@@ -63,8 +67,30 @@ export default function AddOrder() {
   const [completion, setCompletion] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const customerPickerRef = useRef(null);
+  const productPickerRef = useRef(null);
   const orderKeyRef = useRef(null);
   const paymentKeysRef = useRef(new Map());
+
+  useEffect(() => {
+    function closeSearchMenus(event) {
+      if (!customerPickerRef.current?.contains(event.target)) setCustomerSearchOpen(false);
+      if (!productPickerRef.current?.contains(event.target)) setProductSearchOpen(false);
+    }
+
+    document.addEventListener('pointerdown', closeSearchMenus);
+    return () => document.removeEventListener('pointerdown', closeSearchMenus);
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    listCategories({ signal: controller.signal })
+      .then(setCategories)
+      .catch((requestError) => {
+        if (requestError.name !== 'AbortError') setCategoryError(requestError.message);
+      });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     if (!customerSearchOpen || createdOrder) return undefined;
@@ -102,6 +128,7 @@ export default function AddOrder() {
       setProductError('');
       listProducts({
         search: productQuery.trim(),
+        ...(selectedCategoryName ? { categoryName: selectedCategoryName } : {}),
         page: 1,
         pageSize: 8,
         signal: controller.signal,
@@ -118,7 +145,7 @@ export default function AddOrder() {
       clearTimeout(timeout);
       controller.abort();
     };
-  }, [productQuery, productSearchOpen, createdOrder]);
+  }, [productQuery, productSearchOpen, selectedCategoryName, createdOrder]);
 
 function addProduct(product) {
     setItems((current) => {
@@ -224,6 +251,9 @@ function addProduct(product) {
     setSelectedCustomer(null);
     setProductQuery('');
     setProductMatches([]);
+    setProductSearchOpen(false);
+    setCustomerSearchOpen(false);
+    setSelectedCategoryName('');
     setItems([]);
     setPaymentMode('Cash');
     setCreatedOrder(null);
@@ -246,6 +276,21 @@ function addProduct(product) {
       ? 'Order entry: Credit recorded'
       : 'Order entry: Cash successful';
     const billSubtotal = completion.order.items.reduce((total, item) => total + item.lineTotal, 0);
+    const receiptMessage = [
+      t('Store brand name'),
+      t('Order entry: Receipt title'),
+      `${t('Order entry: Order ID')}: ${completion.order.orderId}`,
+      `${t('Order entry: Bill date')}: ${new Date(completion.order.orderDate).toLocaleString(language === 'mr' ? 'mr-IN' : 'en-US')}`,
+      `${t('Order entry: Bill customer')}: ${completion.order.customerName || selectedCustomer?.name || ''}`,
+      '',
+      ...completion.order.items.map((item) => `- ${item.productName} x ${item.quantity}: ${formatCurrency(item.lineTotal)}`),
+      `${t('Order entry: Bill subtotal')}: ${formatCurrency(billSubtotal)}`,
+      `${t('Order entry: Shipping')}: ${formatCurrency(completion.order.shippingAmount)}`,
+      `${t('Order entry: Server total')}: ${formatCurrency(completion.order.totalAmount)}`,
+      `${t('Order entry: Bill payment mode')}: ${t(`Order entry: ${completion.mode}`)}`,
+      `${t('Order entry: Bill payment status')}: ${completion.mode === 'Credit' ? t('Order entry: Credit recorded') : t(completion.payment.paymentStatus)}`,
+    ].join('\n');
+    const whatsappUrl = createWhatsAppLink(selectedCustomer?.phoneNumber, receiptMessage);
     return (
       <section className="add-order-result panel">
         <div className="add-order-receipt">
@@ -305,6 +350,20 @@ function addProduct(product) {
           </div>
         </div>
         <div className="add-order-result-actions">
+          {whatsappUrl ? (
+            <a className="button button-outline" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+              <MessageCircle size={16} /> {t('Order entry: Open WhatsApp')}
+            </a>
+          ) : (
+            <button
+              className="button button-outline"
+              type="button"
+              disabled
+              title={t('Order entry: WhatsApp phone unavailable')}
+            >
+              <MessageCircle size={16} /> {t('Order entry: Open WhatsApp')}
+            </button>
+          )}
           <button className="button button-outline" type="button" onClick={() => window.print()}>
             <Printer size={16} /> {t('Order entry: Print bill')}
           </button>
@@ -314,6 +373,12 @@ function addProduct(product) {
           <button className="button button-dark" type="button" onClick={startAnotherOrder}>
             {t('Order entry: Start another')}
           </button>
+          {!whatsappUrl && (
+            <span className="add-order-whatsapp-hint">{t('Order entry: WhatsApp phone unavailable')}</span>
+          )}
+          {whatsappUrl && (
+            <span className="add-order-whatsapp-hint">{t('Order entry: WhatsApp send instructions')}</span>
+          )}
         </div>
       </section>
     );
@@ -335,7 +400,7 @@ function addProduct(product) {
                 <p>{t('Order entry: Customer help')}</p>
               </div>
             </div>
-            <div className="add-order-picker">
+            <div className="add-order-picker" ref={customerPickerRef}>
               <label className="field" htmlFor="order-customer-search">
                 {t('Order entry: Search customers')}
                 <span className="add-order-search-input">
@@ -414,7 +479,26 @@ function addProduct(product) {
                 <p>{t('Order entry: Product help')}</p>
               </div>
             </div>
-            <div className="add-order-picker">
+            <div className="add-order-picker" ref={productPickerRef}>
+              <label className="field">
+                {t('Category')}
+                <select
+                  value={selectedCategoryName}
+                  disabled={isLocked}
+                  onChange={(event) => {
+                    setSelectedCategoryName(event.target.value);
+                    setProductMatches([]);
+                    setProductError('');
+                    setProductSearchOpen(true);
+                  }}
+                >
+                  <option value="">{t('All categories')}</option>
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.name}>{t(category.name)}</option>
+                  ))}
+                </select>
+              </label>
+              {categoryError && <p className="form-error" role="alert">{categoryError}</p>}
               <label className="field" htmlFor="order-product-search">
                 {t('Order entry: Search products')}
                 <span className="add-order-search-input">

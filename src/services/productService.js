@@ -1,6 +1,7 @@
 import { apiRequest, requireArrayResponse, resolveApiUrl } from './apiClient.js';
 
 const ROUTE = '/products';
+const CATEGORY_ROUTE = '/categories';
 
 function valueOf(source, ...keys) {
   for (const key of keys) {
@@ -42,6 +43,7 @@ export function normalizeCategory(source) {
     id: String(valueOf(source, 'categoryId', 'CategoryId', 'id', 'Id') ?? name),
     name,
     description: valueOf(source, 'description', 'Description') ?? '',
+    imageUrl: resolveApiUrl(valueOf(source, 'imageUrl', 'ImageUrl') ?? ''),
     count: 0,
   };
 }
@@ -59,12 +61,14 @@ export function toProductDto(product) {
 export async function listProducts({
   search = '',
   categoryId,
+  categoryName,
   page = 1,
   pageSize = 50,
   ...requestOptions
 } = {}) {
   const params = new URLSearchParams({ search, page, pageSize });
   if (categoryId !== undefined) params.set('categoryId', categoryId);
+  if (categoryName !== undefined) params.set('categoryName', categoryName);
   const result = await apiRequest(`${ROUTE}?${params}`, requestOptions);
   const rows = requireArrayResponse(result, 'products');
   return rows.map(normalizeProduct);
@@ -100,7 +104,7 @@ export function deleteProduct(id, options = {}) {
 }
 
 export async function createCategory(category, options = {}) {
-  return apiRequest(`${ROUTE}/Category/Create`, {
+  const result = await apiRequest(CATEGORY_ROUTE, {
     ...options,
     method: 'POST',
     body: {
@@ -108,31 +112,51 @@ export async function createCategory(category, options = {}) {
       Description: category.description,
     },
   });
+  return result ? normalizeCategory(result) : null;
 }
 
-export function updateCategory(id, category, options = {}) {
-  return apiRequest(`${ROUTE}/Category/${encodeURIComponent(id)}`, {
+export async function updateCategory(id, category, options = {}) {
+  const result = await apiRequest(`${CATEGORY_ROUTE}/${encodeURIComponent(id)}`, {
     ...options,
     method: 'PUT',
     body: { Name: category.name, Description: category.description },
   });
+  return result ? normalizeCategory(result) : null;
 }
 
 export function deleteCategory(id, options = {}) {
-  return apiRequest(`${ROUTE}/Category/${encodeURIComponent(id)}`, {
+  return apiRequest(`${CATEGORY_ROUTE}/${encodeURIComponent(id)}`, {
     ...options,
     method: 'DELETE',
   });
 }
 
 export async function getCategory(id, options = {}) {
-  return apiRequest(`${ROUTE}/Category/${encodeURIComponent(id)}`, options);
+  const result = await apiRequest(`${CATEGORY_ROUTE}/${encodeURIComponent(id)}`, options);
+  return result ? normalizeCategory(result) : null;
+}
+
+export function uploadCategoryImage(id, file, options = {}) {
+  const body = new FormData();
+  body.set('Image', file);
+  return apiRequest(`/categories/${encodeURIComponent(id)}/image`, {
+    ...options,
+    method: 'POST',
+    body,
+  });
 }
 
 export async function listCategories(options = {}) {
-  const result = await apiRequest(`${ROUTE}/Category`, options);
+  const result = await apiRequest(CATEGORY_ROUTE, options);
   const rows = requireArrayResponse(result, 'categories');
-  return rows.map(normalizeCategory);
+  const categoriesByName = new Map();
+  for (const row of rows) {
+    const category = normalizeCategory(row);
+    category.name = category.name.trim();
+    const key = category.name.toLowerCase() || `id:${category.id}`;
+    if (!categoriesByName.has(key)) categoriesByName.set(key, category);
+  }
+  return [...categoriesByName.values()];
 }
 
 export function categoriesFromProducts(products, sourceCategories = []) {

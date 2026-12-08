@@ -1,0 +1,9 @@
+{
+  "Loading payments...": "पेमेंट लोड होत आहेत...",
+  "Could not load payments:": "पेमेंट लोड करता आले नाहीत:",
+  "Amount": "रक्कम",
+  "Confirm cash received": "रोख रक्कम मिळाल्याची पुष्टी करा",
+  "Refund payment": "पेमेंट परत करा",
+  "Gateway verification required": "पेमेंट गेटवेची पडताळणी आवश्यक",
+  "No payments found.": "पेमेंट आढळले नाही."
+}

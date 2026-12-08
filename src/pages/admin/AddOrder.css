@@ -57,6 +57,7 @@
 .add-order-submit { width: 100%; margin-top: 18px; }
 .add-order-result { max-width: 680px; padding: 28px; margin: 12px auto; text-align: center; }
 .add-order-result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-top: 20px; }
+.add-order-whatsapp-hint { flex-basis: 100%; color: #7d887f; font-size: 10px; text-align: center; }
 .add-order-receipt { color: #344138; text-align: left; }
 .add-order-receipt-header { display: flex; align-items: center; gap: 13px; padding-bottom: 18px; border-bottom: 1px solid #e8ece6; }
 .add-order-receipt-header > svg { flex: 0 0 auto; color: #4a8050; }

@@ -20,6 +20,7 @@ function loadRazorpayCheckout() {
 }
 
 export function openRazorpayCheckout(payment, verify, paymentMethod) {
+  const storeName = import.meta.env.VITE_STORE_ID === '11' ? 'MedShopee Pharmacy' : 'Grocery Store';
   return loadRazorpayCheckout().then((Razorpay) => new Promise((resolve, reject) => {
     const checkout = new Razorpay({
       key: payment.gateway.keyId,
@@ -36,8 +37,8 @@ export function openRazorpayCheckout(payment, verify, paymentMethod) {
           paylater: false,
         },
       } : {}),
-      name: 'RetailShop',
-      description: 'RetailShop order payment',
+      name: storeName,
+      description: `${storeName} order payment`,
       handler: async (response) => {
         try {
           resolve(await verify(response));

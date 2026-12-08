@@ -1,0 +1,15 @@
+{
+  "Previous": "Previous",
+  "Next": "Next",
+  "Register user": "Register user",
+  "{shown} of {total}": "{shown} of {total}",
+  "Add someone to your community": "Add someone to your community",
+  "View user {name}": "View {name}",
+  "Loading customers...": "Loading customers...",
+  "Could not load customers:": "Could not load customers:",
+  "No customers found.": "No customers found.",
+  "Search by name, email or phone...": "Search by name, email or phone...",
+  "Page {page} of {pages}": "Page {page} of {pages}",
+  "Previous page": "Previous page",
+  "Next page": "Next page"
+}

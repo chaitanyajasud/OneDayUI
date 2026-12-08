@@ -6,6 +6,7 @@ import {
   catalogIdSchema,
   inventoryUpdateSchema,
   productImageIdSchema,
+  productListQuerySchema,
 } from '../src/validators/catalog.validators.js';
 import { orderSchema, paymentCallbackSchema, reportQuerySchema } from '../src/validators/transaction.validators.js';
 
@@ -23,12 +24,15 @@ test('catalog, inventory, order, and report writes require authentication', asyn
   const baseUrl = await startServer(context);
   const requests = [
     fetch(`${baseUrl}/api/products`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+    fetch(`${baseUrl}/api/categories/1/image`, { method: 'POST' }),
+    fetch(`${baseUrl}/api/categories/1`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: '{"Name":"Updated"}' }),
+    fetch(`${baseUrl}/api/categories/1`, { method: 'DELETE' }),
     fetch(`${baseUrl}/api/inventory/1`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: '{"delta":1}' }),
     fetch(`${baseUrl}/api/orders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"items":[]}' }),
     fetch(`${baseUrl}/api/dashboard/summary`),
   ];
   const responses = await Promise.all(requests);
-  assert.deepEqual(responses.map((response) => response.status), [401, 401, 401, 401]);
+  assert.deepEqual(responses.map((response) => response.status), [401, 401, 401, 401, 401, 401, 401]);
 });
 
 test('inventory updates require exactly one nonnegative quantity or delta', () => {
@@ -43,6 +47,13 @@ test('catalog and product-image IDs must be positive integers', () => {
   assert.equal(productImageIdSchema.safeParse({ id: '12' }).success, true);
   assert.equal(catalogIdSchema.safeParse({ id: 'invalid' }).success, false);
   assert.equal(productImageIdSchema.safeParse({ id: '0' }).success, false);
+});
+
+test('product list can filter by a normalized category name', () => {
+  const result = productListQuerySchema.safeParse({ categoryName: '  Pain Relief  ' });
+  assert.equal(result.success, true);
+  assert.equal(result.data.categoryName, 'Pain Relief');
+  assert.equal(productListQuerySchema.safeParse({ categoryName: '' }).success, false);
 });
 
 test('order credit-sale flag is a JSON boolean and callback payload is validated', () => {

@@ -2,10 +2,15 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { apiRequest } from '../services/apiClient.js';
 
-const localeFiles = import.meta.glob('./{en,mr}/**/*.json', { eager: true, import: 'default' });
+const storeId = import.meta.env.VITE_STORE_ID || '10';
+if (storeId !== '10' && storeId !== '11') {
+  throw new Error(`Unsupported store ID "${storeId}".`);
+}
+
+const localeFiles = import.meta.glob('../{10_locales,11_locales}/{en,mr}/**/*.json', { eager: true, import: 'default' });
 const languages = ['en', 'mr'];
 const resources = Object.fromEntries(languages.map((language) => {
-  const prefix = `./${language}/`;
+  const prefix = `../${storeId}_locales/${language}/`;
   const entries = Object.entries(localeFiles)
     .filter(([file]) => file.startsWith(prefix))
     .sort(([left], [right]) => left.localeCompare(right))
@@ -149,7 +154,7 @@ export function LocaleProvider({ children }) {
       for (let index = 0; index < edits.length; index += 100) {
         await apiRequest('/locales', {
           method: 'PUT',
-          body: { edits: edits.slice(index, index + 100) },
+          body: { storeId, edits: edits.slice(index, index + 100) },
         });
       }
       setIsEditMode(false);

@@ -1,0 +1,22 @@
+{
+  "Add new product": "नवीन उत्पादन जोडा",
+  "Give your customers something lovely to add to their basket.": "तुमच्या फार्मसीच्या यादीत औषधे आणि आरोग्यविषयक उत्पादने जोडा.",
+  "Product details": "उत्पादनाचा तपशील",
+  "Product name": "उत्पादनाचे नाव",
+  "e.g. Garden-fresh tomatoes": "उदा. पॅरासिटामॉल गोळ्या",
+  "Choose a category": "वर्ग निवडा",
+  "SKU": "SKU",
+  "Generated automatically": "आपोआप तयार होईल",
+  "Price (₹)": "किंमत (₹)",
+  "Stock quantity": "साठ्यातील संख्या",
+  "What makes this one special?": "उत्पादनाची माहिती आणि महत्त्वाचे तपशील लिहा.",
+  "Available for online orders": "ऑनलाइन ऑर्डरसाठी उपलब्ध",
+  "Create product": "उत्पादन तयार करा",
+  "Update product": "उत्पादन अद्ययावत करा",
+  "Edit details for {product}.": "{product} चा तपशील बदला.",
+  "Changes will appear in your customer storefront.": "हे बदल ग्राहकांच्या दुकानात दिसतील.",
+  "Loading product details...": "उत्पादनाचा तपशील लोड होत आहे...",
+  "Could not load product details:": "उत्पादनाचा तपशील लोड करता आला नाही:",
+  "Enter category ID": "वर्गाचा ID भरा",
+  "Category choices are read from existing products; enter an ID if none are available.": "वर्गांची यादी उत्पादनांमधून घेतली जाते; यादी रिकामी असल्यास वर्गाचा ID भरा."
+}

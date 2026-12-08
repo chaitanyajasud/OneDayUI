@@ -8,5 +8,6 @@ const localeEditSchema = z.object({
 }).strict();
 
 export const localeUpdateSchema = z.object({
+  storeId: z.enum(['10', '11']),
   edits: z.array(localeEditSchema).min(1).max(100),
 }).strict();

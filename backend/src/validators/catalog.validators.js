@@ -17,6 +17,7 @@ export const productUpdateSchema = productSchema.partial()
 export const productListQuerySchema = z.object({
   search: z.string().trim().max(100).optional().default(''),
   categoryId: id.optional(),
+  categoryName: z.string().trim().min(1).max(150).optional(),
   minPrice: z.coerce.number().min(0).optional(),
   maxPrice: z.coerce.number().min(0).optional(),
   page: z.coerce.number().int().positive().default(1),

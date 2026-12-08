@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { authenticate, authorizeRoles } from '../middleware/authenticate.js';
 import { validate } from '../middleware/validate.js';
-import { saveLocaleEdits } from '../services/locale-resource.service.js';
+import { saveStoreLocaleEdits } from '../services/locale-resource.service.js';
 import { localeUpdateSchema } from '../validators/locale.validators.js';
 
 const router = Router();
@@ -23,7 +23,8 @@ router.put(
   validate('body', localeUpdateSchema),
   async (request, response, next) => {
     try {
-      const updated = await saveLocaleEdits(request.validated.body.edits);
+      const { edits, storeId } = request.validated.body;
+      const updated = await saveStoreLocaleEdits(edits, storeId);
       response.json({
         success: true,
         message: 'Locale JSON resources saved successfully.',

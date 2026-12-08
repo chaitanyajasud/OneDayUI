@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import app from '../src/app.js';
-import { saveLocaleEdits } from '../src/services/locale-resource.service.js';
+import { saveLocaleEdits, saveStoreLocaleEdits } from '../src/services/locale-resource.service.js';
 
 async function startServer(context) {
   const server = app.listen(0, '127.0.0.1');
@@ -51,6 +51,10 @@ test('locale updates change only existing JSON keys', async () => {
   } finally {
     await rm(localeRoot, { recursive: true, force: true });
   }
+});
+
+test('locale updates reject unsupported store IDs', () => {
+  assert.throws(() => saveStoreLocaleEdits([], '12'), { statusCode: 400 });
 });
 
 test('locale JSON writes require an authenticated admin', async (context) => {

@@ -1,0 +1,17 @@
+{
+  "Total sales": "Total sales",
+  "Loading dashboard...": "Loading dashboard...",
+  "Could not load dashboard:": "Could not load dashboard:",
+  "Confirmed orders": "Confirmed orders",
+  "Confirmed receipts": "Confirmed receipts",
+  "Verified receipts": "Verified receipts",
+  "Debit less credit": "Debit less credit",
+  "Credit given": "Credit given",
+  "Credit collected": "Credit collected",
+  "Refund total": "Refund total",
+  "Financial summary": "Financial summary",
+  "Ledger-backed sales, collections, credit, and refunds.": "Ledger-backed sales, collections, credit, and refunds.",
+  "Cash collected": "Cash collected",
+  "Online collected": "Online collected",
+  "Outstanding customer credit": "Outstanding customer credit"
+}

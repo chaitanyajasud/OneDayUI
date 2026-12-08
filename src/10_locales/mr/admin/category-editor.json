@@ -1,0 +1,12 @@
+{
+  "Category name": "वर्गाचे नाव",
+  "Create category": "वर्ग तयार करा",
+  "Create a new aisle for your customers to explore.": "ग्राहकांसाठी नवीन विभाग तयार करा.",
+  "Short description": "थोडक्यात वर्णन",
+  "Category image": "वर्गाचे छायाचित्र",
+  "Accepted image formats: JPEG, PNG, or WebP (up to 10 MB).": "JPEG, PNG किंवा WebP प्रतिमा स्वीकारल्या जातात (कमाल १० MB).",
+  "Category image preview": "वर्गाच्या छायाचित्राचे पूर्वावलोकन",
+  "Remove selected image": "निवडलेले छायाचित्र काढा",
+  "Loading category...": "श्रेणी लोड होत आहे...",
+  "Could not load category:": "श्रेणी लोड करता आली नाही:"
+}

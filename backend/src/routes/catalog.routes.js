@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import * as controller from '../controllers/catalog.controller.js';
+import { getCategoryImage, uploadCategoryImage } from '../controllers/category-image.controller.js';
 import { authenticate, authorizeRoles } from '../middleware/authenticate.js';
+import { uploadImage } from '../middleware/upload-image.js';
 import { validate } from '../middleware/validate.js';
 import {
   catalogIdSchema,
@@ -27,8 +29,10 @@ router.delete('/products/:id', ...adminOnly, validate('params', catalogIdSchema)
 
 router.get('/categories', controller.getCategories);
 router.get('/categories/:id', validate('params', catalogIdSchema), controller.getCategory);
+router.get('/categories/:id/image', validate('params', catalogIdSchema), getCategoryImage);
 router.post('/categories', ...adminOnly, validate('body', categorySchema), controller.postCategory);
 router.post('/products/Category/Create', ...adminOnly, validate('body', categorySchema), controller.postCategory);
+router.post('/categories/:id/image', ...adminOnly, validate('params', catalogIdSchema), uploadImage, uploadCategoryImage);
 router.put('/categories/:id', ...adminOnly, validate('params', catalogIdSchema), validate('body', categoryUpdateSchema), controller.putCategory);
 router.delete('/categories/:id', ...adminOnly, validate('params', catalogIdSchema), controller.removeCategory);
 

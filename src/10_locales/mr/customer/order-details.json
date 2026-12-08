@@ -1,0 +1,11 @@
+{
+  "ORDER DETAILS": "ऑर्डर तपशील",
+  "Order #{id}": "ऑर्डर #{id}",
+  "Loading order...": "ऑर्डर लोड होत आहे...",
+  "Could not load order:": "ऑर्डर लोड करता आली नाही:",
+  "Placed": "नोंदवली",
+  "Quantity": "प्रमाण",
+  "Unit price": "प्रति वस्तू किंमत",
+  "Order total": "ऑर्डरची एकूण रक्कम",
+  "Back to orders": "ऑर्डरकडे परत जा"
+}

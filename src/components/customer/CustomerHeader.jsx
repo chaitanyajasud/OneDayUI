@@ -6,6 +6,7 @@ import { logoutUser } from '../../services/userService.js';
 
 export default function CustomerHeader({ cartCount }) {
   const { t } = useLocale();
+  const brandName = t('Store brand name');
   const [accountOpen, setAccountOpen] = useState(false);
   const accountRef = useRef(null);
 
@@ -26,7 +27,7 @@ export default function CustomerHeader({ cartCount }) {
 
   return (
     <header className="shop-header">
-      <Link className="shop-brand" to="/"><span className="shop-brand-icon">r.</span><span>RetailShop<small>{t('GOOD FOOD, GOOD MOOD')}</small></span></Link>
+      <Link className="shop-brand" to="/"><span className="shop-brand-icon">{brandName.charAt(0).toLowerCase()}.</span><span>{brandName}<small>{t('GOOD FOOD, GOOD MOOD')}</small></span></Link>
       <form className="shop-search" action="/shop"><Search size={19} /><input name="q" type="search" placeholder={t('Search groceries and products...')} aria-label={t('Search groceries and products')} /><kbd>⌘ K</kbd></form>
       <div className="shop-header-tools">
         <div className="customer-account-menu" ref={accountRef}>

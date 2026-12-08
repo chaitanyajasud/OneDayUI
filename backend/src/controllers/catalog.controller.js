@@ -13,6 +13,7 @@ import {
   updateInventory,
   updateProduct,
 } from '../repositories/catalog.repository.js';
+import { getCategoryImageUrl, removeCategoryImage } from '../services/category-image.service.js';
 
 function sendSuccess(response, data, message, status = 200) {
   response.status(status).json({ success: true, message, data });
@@ -22,6 +23,10 @@ function notFound(message) {
   const error = new Error(message);
   error.statusCode = 404;
   return error;
+}
+
+async function withCategoryImage(category) {
+  return { ...category, imageUrl: await getCategoryImageUrl(category.categoryId) };
 }
 
 export async function getProducts(request, response, next) {
@@ -72,7 +77,8 @@ export async function removeProduct(request, response, next) {
 
 export async function getCategories(_request, response, next) {
   try {
-    sendSuccess(response, await listCategories(), 'Categories retrieved successfully.');
+    const categories = await listCategories();
+    sendSuccess(response, await Promise.all(categories.map(withCategoryImage)), 'Categories retrieved successfully.');
   } catch (error) {
     next(error);
   }
@@ -82,7 +88,7 @@ export async function getCategory(request, response, next) {
   try {
     const category = await findCategory(request.validated.params.id);
     if (!category) throw notFound('Category not found.');
-    sendSuccess(response, category, 'Category retrieved successfully.');
+    sendSuccess(response, await withCategoryImage(category), 'Category retrieved successfully.');
   } catch (error) {
     next(error);
   }
@@ -100,7 +106,7 @@ export async function putCategory(request, response, next) {
   try {
     const category = await updateCategory(request.validated.params.id, request.validated.body);
     if (!category) throw notFound('Category not found.');
-    sendSuccess(response, category, 'Category updated successfully.');
+    sendSuccess(response, await withCategoryImage(category), 'Category updated successfully.');
   } catch (error) {
     next(error);
   }
@@ -115,6 +121,7 @@ export async function removeCategory(request, response, next) {
       error.statusCode = 409;
       throw error;
     }
+    await removeCategoryImage(request.validated.params.id);
     sendSuccess(response, null, 'Category deleted successfully.');
   } catch (error) {
     next(error);
