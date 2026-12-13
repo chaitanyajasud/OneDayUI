@@ -1,0 +1,19 @@
+{
+  "Product images": "उत्पादनाची छायाचित्रे",
+  "Manage images shown for {product}.": "{product} साठी दाखवली जाणारी छायाचित्रे व्यवस्थापित करा.",
+  "Product gallery": "उत्पादन छायाचित्र संग्रह",
+  "Use clear, well-lit images. JPG, PNG or WebP up to 10 MB.": "स्पष्ट आणि चांगल्या प्रकाशातील छायाचित्रे वापरा. JPG, PNG किंवा WebP, कमाल १० MB.",
+  "Primary image": "मुख्य छायाचित्र",
+  "Choose an image": "छायाचित्र निवडा",
+  "or drag and drop it here": "किंवा येथे ड्रॅग करून सोडा",
+  "Add image": "छायाचित्र जोडा",
+  "Uploading...": "अपलोड होत आहे...",
+  "Loading product images...": "उत्पादनाची छायाचित्रे लोड होत आहेत...",
+  "Could not load product images:": "उत्पादनाची छायाचित्रे लोड करता आली नाहीत:",
+  "Product image": "उत्पादनाचे छायाचित्र",
+  "Delete image": "छायाचित्र हटवा",
+  "Set primary image": "मुख्य प्रतिमा निवडा",
+  "Move image earlier": "प्रतिमा आधी हलवा",
+  "Move image later": "प्रतिमा नंतर हलवा",
+  "Replace image": "प्रतिमा बदला"
+}

@@ -1,0 +1,17 @@
+{
+  "Total sales": "एकूण विक्री",
+  "Loading dashboard...": "डॅशबोर्ड लोड होत आहे...",
+  "Could not load dashboard:": "डॅशबोर्ड लोड करता आला नाही:",
+  "Confirmed orders": "पुष्टी केलेल्या ऑर्डर",
+  "Confirmed receipts": "पुष्टी झालेल्या प्राप्ती",
+  "Verified receipts": "सत्यापित प्राप्ती",
+  "Debit less credit": "डेबिट वजा क्रेडिट",
+  "Credit given": "दिलेली उधारी",
+  "Credit collected": "वसूल केलेली उधारी",
+  "Refund total": "एकूण परतावा",
+  "Financial summary": "आर्थिक सारांश",
+  "Ledger-backed sales, collections, credit, and refunds.": "लेजरवर आधारित विक्री, वसुली, उधारी आणि परतावे.",
+  "Cash collected": "गोळा केलेली रोख रक्कम",
+  "Online collected": "गोळा केलेले ऑनलाइन पेमेंट",
+  "Outstanding customer credit": "ग्राहकांची थकित उधारी"
+}

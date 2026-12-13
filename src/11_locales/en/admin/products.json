@@ -1,0 +1,17 @@
+{
+  "Search products...": "Search products...",
+  "Add product": "Add product",
+  "Search products": "Search products",
+  "Filter by category": "Filter by category",
+  "Filter by status": "Filter by status",
+  "In stock": "In stock",
+  "Low stock": "Low stock",
+  "Edit {product}": "Edit {product}",
+  "Manage {product} images": "Manage {product} images",
+  "Create a new product": "Create a new product",
+  "{count} units": "{count} units",
+  "Manage your catalog, pricing, and stock levels.": "Manage your catalog, pricing, and stock levels.",
+  "Confirm delete product": "Delete {product}?",
+  "Delete {product}": "Delete {product}",
+  "No products found.": "No products found."
+}

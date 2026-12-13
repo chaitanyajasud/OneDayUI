@@ -1,0 +1,9 @@
+{
+  "Loading payments...": "Loading payments...",
+  "Could not load payments:": "Could not load payments:",
+  "Amount": "Amount",
+  "Confirm cash received": "Confirm cash received",
+  "Refund payment": "Refund payment",
+  "Gateway verification required": "Gateway verification required",
+  "No payments found.": "No payments found."
+}

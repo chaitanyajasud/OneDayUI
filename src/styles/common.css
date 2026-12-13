@@ -36,3 +36,6 @@ img { display: block; max-width: 100%; }
 .empty-table { padding: 22px; color: #89928b; font-size: 10px; text-align: center; }
 .image-preview { position: relative; }
 .image-delete { position: absolute; top: 9px; right: 9px; }
+.category-image-hint { margin: -7px 0 0; color: var(--muted); font-size: 11px; }
+.category-image-preview { display: grid; justify-items: start; gap: 10px; }
+.category-image-preview img { width: min(100%, 320px); max-height: 220px; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--line); border-radius: 8px; }

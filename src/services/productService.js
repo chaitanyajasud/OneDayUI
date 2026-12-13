@@ -1,7 +1,7 @@
-import { apiRequest, resolveApiUrl } from './apiClient.js';
+import { apiRequest, requireArrayResponse, resolveApiUrl } from './apiClient.js';
 
 const ROUTE = '/products';
-const LOCAL_CATEGORIES_KEY = 'retailshop-created-categories';
+const CATEGORY_ROUTE = '/categories';
 
 function valueOf(source, ...keys) {
   for (const key of keys) {
@@ -43,6 +43,7 @@ export function normalizeCategory(source) {
     id: String(valueOf(source, 'categoryId', 'CategoryId', 'id', 'Id') ?? name),
     name,
     description: valueOf(source, 'description', 'Description') ?? '',
+    imageUrl: resolveApiUrl(valueOf(source, 'imageUrl', 'ImageUrl') ?? ''),
     count: 0,
   };
 }
@@ -57,9 +58,19 @@ export function toProductDto(product) {
   };
 }
 
-export async function listProducts(options = {}) {
-  const result = await apiRequest(ROUTE, options);
-  const rows = Array.isArray(result) ? result : result?.items ?? result?.Items ?? [];
+export async function listProducts({
+  search = '',
+  categoryId,
+  categoryName,
+  page = 1,
+  pageSize = 50,
+  ...requestOptions
+} = {}) {
+  const params = new URLSearchParams({ search, page, pageSize });
+  if (categoryId !== undefined) params.set('categoryId', categoryId);
+  if (categoryName !== undefined) params.set('categoryName', categoryName);
+  const result = await apiRequest(`${ROUTE}?${params}`, requestOptions);
+  const rows = requireArrayResponse(result, 'products');
   return rows.map(normalizeProduct);
 }
 
@@ -93,7 +104,7 @@ export function deleteProduct(id, options = {}) {
 }
 
 export async function createCategory(category, options = {}) {
-  const result = await apiRequest(`${ROUTE}/Category/Create`, {
+  const result = await apiRequest(CATEGORY_ROUTE, {
     ...options,
     method: 'POST',
     body: {
@@ -101,52 +112,51 @@ export async function createCategory(category, options = {}) {
       Description: category.description,
     },
   });
-  const savedCategory = normalizeCategory({
-    ...category,
-    ...(result && typeof result === 'object' ? result : {}),
+  return result ? normalizeCategory(result) : null;
+}
+
+export async function updateCategory(id, category, options = {}) {
+  const result = await apiRequest(`${CATEGORY_ROUTE}/${encodeURIComponent(id)}`, {
+    ...options,
+    method: 'PUT',
+    body: { Name: category.name, Description: category.description },
   });
-  const categories = readLocalCategories();
-  const existingIndex = categories.findIndex((item) => item.name.toLowerCase() === savedCategory.name.toLowerCase());
-  if (existingIndex >= 0) categories[existingIndex] = savedCategory;
-  else categories.push(savedCategory);
-  try {
-    window.localStorage.setItem(LOCAL_CATEGORIES_KEY, JSON.stringify(categories));
-  } catch {
-    // The API create succeeded even if this browser cannot persist its category list.
-  }
-  return result;
+  return result ? normalizeCategory(result) : null;
+}
+
+export function deleteCategory(id, options = {}) {
+  return apiRequest(`${CATEGORY_ROUTE}/${encodeURIComponent(id)}`, {
+    ...options,
+    method: 'DELETE',
+  });
 }
 
 export async function getCategory(id, options = {}) {
-  return apiRequest(`${ROUTE}/Category/${encodeURIComponent(id)}`, options);
+  const result = await apiRequest(`${CATEGORY_ROUTE}/${encodeURIComponent(id)}`, options);
+  return result ? normalizeCategory(result) : null;
+}
+
+export function uploadCategoryImage(id, file, options = {}) {
+  const body = new FormData();
+  body.set('Image', file);
+  return apiRequest(`/categories/${encodeURIComponent(id)}/image`, {
+    ...options,
+    method: 'POST',
+    body,
+  });
 }
 
 export async function listCategories(options = {}) {
-  try {
-    const result = await apiRequest(`${ROUTE}/Category`, options);
-    const rows = Array.isArray(result) ? result : result?.items ?? result?.Items ?? [];
-    const categories = [...readLocalCategories()];
-    for (const row of rows) {
-      const category = normalizeCategory(row);
-      const existingIndex = categories.findIndex((item) => item.name.toLowerCase() === category.name.toLowerCase());
-      if (existingIndex >= 0) categories[existingIndex] = category;
-      else categories.push(category);
-    }
-    return categories;
-  } catch (error) {
-    if (error.status === 404) return readLocalCategories();
-    throw error;
+  const result = await apiRequest(CATEGORY_ROUTE, options);
+  const rows = requireArrayResponse(result, 'categories');
+  const categoriesByName = new Map();
+  for (const row of rows) {
+    const category = normalizeCategory(row);
+    category.name = category.name.trim();
+    const key = category.name.toLowerCase() || `id:${category.id}`;
+    if (!categoriesByName.has(key)) categoriesByName.set(key, category);
   }
-}
-
-function readLocalCategories() {
-  try {
-    const stored = window.localStorage.getItem(LOCAL_CATEGORIES_KEY);
-    const rows = stored ? JSON.parse(stored) : [];
-    return Array.isArray(rows) ? rows.map(normalizeCategory) : [];
-  } catch {
-    return [];
-  }
+  return [...categoriesByName.values()];
 }
 
 export function categoriesFromProducts(products, sourceCategories = []) {

@@ -13,7 +13,8 @@ export class ApiError extends Error {
 function readAuthToken() {
   try {
     return window.localStorage.getItem(AUTH_TOKEN_KEY);
-  } catch {
+  } catch (error) {
+    console.warn('Could not read the saved authentication token.', error);
     return null;
   }
 }
@@ -21,11 +22,27 @@ function readAuthToken() {
 function getErrorMessage(payload, fallback) {
   if (typeof payload === 'string' && payload.trim()) return payload;
   if (!payload || typeof payload !== 'object') return fallback;
-  if (typeof payload.message === 'string') return payload.message;
-  if (typeof payload.title === 'string') return payload.title;
-  if (typeof payload.detail === 'string') return payload.detail;
+  const validationMessages = Array.isArray(payload.errors)
+    ? payload.errors
+      .map((error) => {
+        if (typeof error === 'string') return error;
+        if (typeof error?.message !== 'string') return '';
+        return error.field ? `${error.field}: ${error.message}` : error.message;
+      })
+      .filter(Boolean)
+    : [];
+  const message = payload.message ?? payload.title ?? payload.detail;
+  if (typeof message === 'string') {
+    return validationMessages.length
+      ? `${message} ${validationMessages.join(' ')}`
+      : message;
+  }
   if (payload.errors && typeof payload.errors === 'object') {
-    return Object.values(payload.errors).flat().join(' ');
+    const messages = Object.values(payload.errors)
+      .flatMap((value) => Array.isArray(value) ? value : [value])
+      .map((value) => typeof value === 'string' ? value : value?.message)
+      .filter((value) => typeof value === 'string' && value.length > 0);
+    if (messages.length) return messages.join(' ');
   }
   return fallback;
 }
@@ -50,9 +67,19 @@ export async function apiRequest(path, { body, headers, ...options } = {}) {
   if (response.status === 204) return null;
 
   const contentType = response.headers.get('content-type') ?? '';
-  const payload = contentType.includes('application/json')
-    ? await response.json().catch(() => null)
-    : await response.text().catch(() => '');
+  let payload;
+  if (contentType.includes('application/json')) {
+    try {
+      payload = await response.json();
+    } catch (error) {
+      if (response.ok) {
+        throw new ApiError('The server returned an invalid JSON response.', response.status, error);
+      }
+      payload = null;
+    }
+  } else {
+    payload = await response.text();
+  }
 
   if (!response.ok) {
     throw new ApiError(
@@ -62,6 +89,9 @@ export async function apiRequest(path, { body, headers, ...options } = {}) {
     );
   }
 
+  if (payload && typeof payload === 'object' && payload.success === true && 'data' in payload) {
+    return payload.data;
+  }
   return payload;
 }
 
@@ -69,16 +99,16 @@ export function saveAuthToken(token) {
   if (!token) return;
   try {
     window.localStorage.setItem(AUTH_TOKEN_KEY, token);
-  } catch {
-    // Authentication still works for the current page session.
+  } catch (error) {
+    throw new Error('Unable to save the authentication token on this device.', { cause: error });
   }
 }
 
 export function clearAuthToken() {
   try {
     window.localStorage.removeItem(AUTH_TOKEN_KEY);
-  } catch {
-    // Ignore storage restrictions; subsequent requests can still proceed anonymously.
+  } catch (error) {
+    console.error('Could not remove the saved authentication token.', error);
   }
 }
 
@@ -90,13 +120,22 @@ export function getApiBaseUrl() {
   return API_BASE_URL;
 }
 
+export function requireArrayResponse(result, resourceName) {
+  const items = Array.isArray(result) ? result : result?.items ?? result?.Items;
+  if (!Array.isArray(items)) {
+    throw new ApiError(`The server returned an invalid ${resourceName} response.`, 502, result);
+  }
+  return items;
+}
+
 export function resolveApiUrl(path) {
   if (!path) return '';
   try {
     const pageOrigin = typeof window === 'undefined' ? 'http://localhost' : window.location.origin;
     const apiOrigin = new URL(API_BASE_URL, pageOrigin);
     return new URL(path, `${apiOrigin.toString().replace(/\/$/, '')}/`).toString();
-  } catch {
+  } catch (error) {
+    console.error('Could not resolve the API resource URL.', error);
     return path;
   }
 }

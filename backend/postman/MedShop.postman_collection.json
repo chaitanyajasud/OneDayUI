@@ -1,0 +1,91 @@
+{
+  "info": {
+    "name": "MedShop Node API",
+    "description": "Local development collection. Do not store production credentials or callback secrets here.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5001/api" },
+    { "key": "token", "value": "" },
+    { "key": "productId", "value": "1" },
+    { "key": "orderId", "value": "" },
+    { "key": "paymentId", "value": "" },
+    { "key": "idempotencyKey", "value": "postman-order-0001" },
+    { "key": "paymentIdempotencyKey", "value": "postman-payment-0001" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        { "name": "API health", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+        { "name": "Database health", "request": { "method": "GET", "url": "{{baseUrl}}/health/database" } }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Customer registration",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"FirstName\": \"Sample\",\n  \"LastName\": \"Customer\",\n  \"Email\": \"sample@example.com\",\n  \"PhoneNumber\": \"\",\n  \"Password\": \"replace-this-password\"\n}" },
+            "url": "{{baseUrl}}/users/register"
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"LoginName\": \"sample\",\n  \"Password\": \"replace-this-password\",\n  \"Role\": \"User\"\n}" },
+            "url": "{{baseUrl}}/User/login"
+          }
+        },
+        { "name": "Profile", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/User/profile" } }
+      ]
+    },
+    {
+      "name": "Catalog and inventory",
+      "item": [
+        { "name": "List products", "request": { "method": "GET", "url": "{{baseUrl}}/products?page=1&pageSize=50" } },
+        { "name": "List categories", "request": { "method": "GET", "url": "{{baseUrl}}/categories" } },
+        { "name": "Get inventory", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/inventory/{{productId}}" } },
+        { "name": "Adjust inventory", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"delta\": 5\n}" }, "url": "{{baseUrl}}/inventory/{{productId}}" } }
+      ]
+    },
+    {
+      "name": "Orders and payments",
+      "item": [
+        {
+          "name": "Create order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"items\": [{ \"productId\": {{productId}}, \"quantity\": 1 }]\n}" },
+            "url": "{{baseUrl}}/orders"
+          }
+        },
+        {
+          "name": "Create pending cash payment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Idempotency-Key", "value": "{{paymentIdempotencyKey}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"amount\": 1.00,\n  \"paymentMethod\": \"Cash\"\n}" },
+            "url": "{{baseUrl}}/orders/{{orderId}}/payments"
+          }
+        },
+        { "name": "Confirm cash payment (admin)", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/payments/{{paymentId}}/confirm" } },
+        { "name": "List my orders", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/orders" } }
+      ]
+    },
+    {
+      "name": "Ledgers and reports",
+      "item": [
+        { "name": "My balance", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/customers/balance" } },
+        { "name": "My transaction history", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/transactions/customer" } },
+        { "name": "Admin dashboard", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/dashboard/summary" } }
+      ]
+    }
+  ]
+}

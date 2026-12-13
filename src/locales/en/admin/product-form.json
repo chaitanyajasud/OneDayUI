@@ -1,0 +1,22 @@
+{
+  "Add new product": "Add new product",
+  "Give your customers something lovely to add to their basket.": "Give your customers something lovely to add to their basket.",
+  "Product details": "Product details",
+  "Product name": "Product name",
+  "e.g. Garden-fresh tomatoes": "e.g. Garden-fresh tomatoes",
+  "Choose a category": "Choose a category",
+  "SKU": "SKU",
+  "Generated automatically": "Generated automatically",
+  "Price (₹)": "Price (₹)",
+  "Stock quantity": "Stock quantity",
+  "What makes this one special?": "What makes this one special?",
+  "Available for online orders": "Available for online orders",
+  "Create product": "Create product",
+  "Update product": "Update product",
+  "Edit details for {product}.": "Edit details for {product}.",
+  "Changes will appear in your customer storefront.": "Changes will appear in your customer storefront.",
+  "Loading product details...": "Loading product details...",
+  "Could not load product details:": "Could not load product details:",
+  "Enter category ID": "Enter category ID",
+  "Category choices are read from existing products; enter an ID if none are available.": "Category choices are read from existing products; enter an ID if none are available."
+}

@@ -1,0 +1,15 @@
+{
+  "Previous": "मागील",
+  "Next": "पुढील",
+  "Register user": "वापरकर्ता नोंदणी",
+  "{shown} of {total}": "{total} पैकी {shown}",
+  "Add someone to your community": "तुमच्या ग्राहक समुदायात नवीन सदस्य जोडा",
+  "View user {name}": "{name} यांचा तपशील पहा",
+  "Loading customers...": "ग्राहकांची माहिती लोड होत आहे...",
+  "Could not load customers:": "ग्राहकांची माहिती लोड करता आली नाही:",
+  "No customers found.": "ग्राहक आढळले नाहीत.",
+  "Search by name, email or phone...": "नाव, ईमेल किंवा फोनने शोधा...",
+  "Page {page} of {pages}": "पृष्ठ {page} / {pages}",
+  "Previous page": "मागील पृष्ठ",
+  "Next page": "पुढील पृष्ठ"
+}

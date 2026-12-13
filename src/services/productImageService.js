@@ -1,10 +1,10 @@
-import { apiRequest, resolveApiUrl } from './apiClient.js';
+import { apiRequest, requireArrayResponse, resolveApiUrl } from './apiClient.js';
 
 const ROUTE = '/product-images';
 
 export async function listProductImages(productId, options = {}) {
   const result = await apiRequest(`${ROUTE}/product/${encodeURIComponent(productId)}`, options);
-  const images = Array.isArray(result) ? result : result?.items ?? result?.Items ?? [];
+  const images = requireArrayResponse(result, 'product images');
   return images.map((image) => ({
     id: image.productImageId ?? image.ProductImageId ?? image.id ?? image.Id,
     url: resolveApiUrl(image.imageUrl ?? image.ImageUrl ?? ''),
@@ -27,5 +27,17 @@ export function deleteProductImage(imageId, options = {}) {
   return apiRequest(`${ROUTE}/${encodeURIComponent(imageId)}`, {
     ...options,
     method: 'DELETE',
+  });
+}
+
+export function updateProductImage(imageId, { file, isPrimary, displayOrder }, options = {}) {
+  const body = new FormData();
+  if (file) body.set('Image', file);
+  if (isPrimary !== undefined) body.set('IsPrimary', String(isPrimary));
+  if (displayOrder !== undefined) body.set('DisplayOrder', String(displayOrder));
+  return apiRequest(`${ROUTE}/${encodeURIComponent(imageId)}`, {
+    ...options,
+    method: 'PUT',
+    body,
   });
 }

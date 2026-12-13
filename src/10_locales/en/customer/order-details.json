@@ -1,0 +1,11 @@
+{
+  "ORDER DETAILS": "ORDER DETAILS",
+  "Order #{id}": "Order #{id}",
+  "Loading order...": "Loading order...",
+  "Could not load order:": "Could not load order:",
+  "Placed": "Placed",
+  "Quantity": "Quantity",
+  "Unit price": "Unit price",
+  "Order total": "Order total",
+  "Back to orders": "Back to orders"
+}

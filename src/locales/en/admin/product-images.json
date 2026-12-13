@@ -1,0 +1,19 @@
+{
+  "Product images": "Product images",
+  "Manage images shown for {product}.": "Manage images shown for {product}.",
+  "Product gallery": "Product gallery",
+  "Use clear, well-lit images. JPG, PNG or WebP up to 10 MB.": "Use clear, well-lit images. JPG, PNG or WebP up to 10 MB.",
+  "Primary image": "Primary image",
+  "Choose an image": "Choose an image",
+  "or drag and drop it here": "or drag and drop it here",
+  "Add image": "Add image",
+  "Uploading...": "Uploading...",
+  "Loading product images...": "Loading product images...",
+  "Could not load product images:": "Could not load product images:",
+  "Product image": "Product image",
+  "Delete image": "Delete image",
+  "Set primary image": "Set primary image",
+  "Move image earlier": "Move image earlier",
+  "Move image later": "Move image later",
+  "Replace image": "Replace image"
+}
